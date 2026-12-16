@@ -740,6 +740,67 @@ tr:hover td{background:rgba(0,194,255,0.03);}
 }
 .cgt-chart-box h3{margin-top:0;}
 
+/* ── 📅 MONTHLY GAINS REPORT ── */
+.mg-report-box{
+  background:rgba(14,19,38,0.85);
+  border:var(--border-card);
+  border-radius:16px;padding:18px;
+  margin-bottom:20px;
+  backdrop-filter:blur(12px);
+}
+.mg-report-box h3{margin:0 0 14px;}
+.mg-empty{text-align:center;padding:18px 8px;color:rgba(245,247,255,0.45);font-size:13px;}
+.mg-summary{
+  border:1px solid rgba(0,255,178,0.25);
+  background:linear-gradient(160deg,rgba(0,255,178,0.06),rgba(6,8,22,0.4));
+  border-radius:14px;padding:14px;margin-bottom:14px;
+}
+.mg-summary-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.mg-summary-title{font-size:14px;font-weight:700;color:var(--cyan);}
+.mg-toggle-all{
+  flex:unset !important;width:auto !important;margin:0 !important;
+  padding:5px 12px !important;font-size:11px !important;border-radius:8px !important;
+}
+.mg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.mg-cell{
+  background:rgba(6,8,22,0.45);border:1px solid rgba(0,194,255,0.1);
+  border-radius:10px;padding:9px 10px;min-width:0;
+}
+.mg-cell .lbl{font-size:10.5px;color:rgba(0,194,255,0.6);margin-bottom:4px;}
+.mg-cell .val{font-size:14px;font-weight:700;font-family:'Share Tech Mono',monospace;word-break:break-word;}
+.mg-cell .sub{font-size:10.5px;margin-top:2px;font-family:'Share Tech Mono',monospace;color:rgba(245,247,255,0.45);}
+.mg-kwd{color:#FFC24B !important;}
+.mg-dim-red{color:var(--red);opacity:.7;}
+.mg-rate-line{margin-top:10px;font-size:10.5px;color:rgba(245,247,255,0.4);}
+.mg-month{
+  border:1px solid rgba(0,194,255,0.14);
+  background:rgba(6,8,22,0.4);
+  border-radius:12px;margin-bottom:10px;overflow:hidden;
+}
+.mg-month[open]{border-color:rgba(0,255,178,0.3);}
+.mg-month summary{
+  list-style:none;cursor:pointer;padding:12px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.mg-month summary::-webkit-details-marker{display:none;}
+.mg-month-name{font-size:14px;font-weight:700;color:var(--text);}
+.mg-month-cur{font-size:11px;color:var(--green);font-weight:400;}
+.mg-month-sub{font-size:11px;color:rgba(245,247,255,0.4);margin-top:3px;}
+.mg-month-total{text-align:left;flex-shrink:0;}
+.mg-month-total .big{font-size:18px;font-weight:800;color:var(--green);font-family:'Share Tech Mono',monospace;text-shadow:0 0 8px rgba(0,255,178,0.35);white-space:nowrap;}
+.mg-month-total .kwd{font-size:11.5px;color:#FFC24B;font-family:'Share Tech Mono',monospace;margin-top:2px;white-space:nowrap;}
+.mg-month-body{padding:0 14px 14px;}
+.mg-moves-title{margin:14px 0 8px;font-size:12px;color:rgba(0,194,255,0.7);}
+.mg-move{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;font-size:12px;margin-bottom:4px;
+  background:rgba(14,19,38,0.55);border:1px solid rgba(0,194,255,0.06);
+}
+.mg-move-info{min-width:0;}
+.mg-move-date{font-family:'Share Tech Mono',monospace;color:rgba(0,194,255,0.55);font-size:11px;}
+.mg-move-type{color:rgba(245,247,255,0.75);overflow:hidden;text-overflow:ellipsis;}
+.mg-move-diff{font-family:'Share Tech Mono',monospace;font-weight:700;white-space:nowrap;flex-shrink:0;}
+
 /* ── ZAKAT CALCULATOR ── */
 /* Zakat Card */
 .zakat-card-box{
@@ -1563,6 +1624,12 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div class="chart-container-fixed"><canvas id="cgtChart"></canvas></div>
     </div>
 
+    <!-- 📅 تقرير الأرباح الشهرية -->
+    <div class="mg-report-box" id="monthlyGainsReportCard">
+        <h3>📅 تقرير الأرباح الشهرية</h3>
+        <div id="monthlyGainsReportBody"><div class="mg-empty">لا توجد بيانات بعد — سجّل رأس المال لبدء التقرير</div></div>
+    </div>
+
     <!-- 🕌 ثانياً: حاسبة زكاة المال السنوية (2.5% Zakat Calculator) -->
     <div class="zakat-card-box" id="zakatCalculatorCard">
         <div class="zakat-header" onclick="toggleZakatCard()">
@@ -1677,7 +1744,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div class="auto-profit-setting-bar" id="modalAutoProfitBar" style="margin-top:8px;margin-bottom:12px;">
             <div class="auto-profit-info">
                 <div class="auto-profit-title">💹 إضافة الأرباح إلى رأس المال تلقائياً</div>
-                <div class="auto-profit-sub" id="modalAutoProfitStatusText">موقف حالياً — تُسجل الأرباح في السجل فقط دون إضافتها لرأس المال</div>
+                <div class="auto-profit-sub" id="modalAutoProfitStatusText">متوقف حالياً — تُسجل الأرباح في السجل فقط دون إضافتها لرأس المال</div>
             </div>
             <label class="switch-toggle" title="تفعيل أو إيقاف إضافة الأرباح تلقائياً إلى رأس المال">
                 <input type="checkbox" id="cfgAutoAddProfitModal" onchange="toggleAutoAddProfit(this.checked)">
@@ -1686,13 +1753,25 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         </div>
 
         <!-- إعداد إظهار/إخفاء حاسبة زكاة المال السنوية -->
-        <div class="auto-profit-setting-bar active-mode" id="settingZakatVisBar" style="margin-top:0;margin-bottom:20px;">
+        <div class="auto-profit-setting-bar active-mode" id="settingZakatVisBar" style="margin-top:0;margin-bottom:12px;">
             <div class="auto-profit-info">
                 <div class="auto-profit-title">🕌 إظهار حاسبة زكاة المال السنوية (2.5%)</div>
                 <div class="auto-profit-sub" id="settingZakatVisText">ظاهرة حالياً في صفحة Capital Tracker</div>
             </div>
             <label class="switch-toggle" title="إظهار أو إخفاء حاسبة زكاة المال السنوية">
                 <input type="checkbox" id="cfgShowZakatCalc" checked onchange="toggleSectionVisibility('zakat', this.checked)">
+                <span class="switch-slider"></span>
+            </label>
+        </div>
+
+        <!-- إعداد إظهار/إخفاء تقرير الأرباح الشهرية -->
+        <div class="auto-profit-setting-bar active-mode" id="settingMonthlyGainsVisBar" style="margin-top:0;margin-bottom:20px;">
+            <div class="auto-profit-info">
+                <div class="auto-profit-title">📅 إظهار تقرير الأرباح الشهرية</div>
+                <div class="auto-profit-sub" id="settingMonthlyGainsVisText">ظاهر حالياً ✅ في صفحة Capital Tracker</div>
+            </div>
+            <label class="switch-toggle" title="إظهار أو إخفاء تقرير الأرباح الشهرية">
+                <input type="checkbox" id="cfgShowMonthlyGains" checked onchange="toggleSectionVisibility('monthly', this.checked)">
                 <span class="switch-slider"></span>
             </label>
         </div>
@@ -1965,7 +2044,7 @@ function syncAutoProfitUI(){
     if(sm){
         sm.textContent=isEn
             ? `مفعل ✅ — يُضاف صافي ربح كل معاملة مربحة جديدة تلقائياً لرأس المال${timeStr?' (منذ '+timeStr+')':''}`
-            : 'موقف حالياً — تُسجل الأرباح في السجل فقط دون إضافتها لرأس المال';
+            : 'متوقف حالياً — تُسجل الأرباح في السجل فقط دون إضافتها لرأس المال';
         sm.style.color=isEn?'var(--green)':'rgba(245,247,255,0.5)';
     }
 }
@@ -2060,9 +2139,34 @@ async function egpMiniUpdate(){
     }
 }
 
+/* ── المصدر الوحيد لسعر تحويل USDT ↔ KWD: آخر رقم في خانة "سعر شراء الدينار" ── */
+function getDinarRate(){
+    const ok=v=>isFinite(v)&&v>0;
+    const fromInput=parseFloat(document.getElementById('dinarPrice')?.value);
+    if(ok(fromInput))return fromInput;
+    const saved=parseFloat(lsGet('dinar'));
+    if(ok(saved))return saved;
+    const trades=safeJSON(lsGet('tradeHistory'), []);
+    let best=null,bestTs=-Infinity;
+    trades.forEach(t=>{
+        const r=parseFloat(t&&t.dinarPrice);
+        if(!ok(r))return;
+        const ts=(t.createdAt)||p1ParseDT(String(t.dateKey||''),String(t.time||'00:00'))||0;
+        if(ts>=bestTs){bestTs=ts;best=r;}
+    });
+    if(ok(best))return best;
+    return 0.3075;
+}
+let _dinarRenderTimer=null;
 function saveInputs(){
+    const prevDinar=lsGet('dinar')||'';
+    const newDinar=document.getElementById('dinarPrice').value;
     lsSet('usd',document.getElementById('usdPrice').value);
-    lsSet('dinar',document.getElementById('dinarPrice').value);
+    lsSet('dinar',newDinar);
+    if(prevDinar!==newDinar && typeof cgtRender==='function'){
+        clearTimeout(_dinarRenderTimer);
+        _dinarRenderTimer=setTimeout(()=>{try{cgtRender();}catch(e){console.error(e);}},400);
+    }
     lsSet('sellKwd',document.getElementById('sellKwd').value);
     lsSet('amount',document.getElementById('totalAmount').value);
     markLocalModified(false);
@@ -2247,7 +2351,7 @@ async function saveToHistory(){
     const autoEnabled=isAutoAddProfitEnabled()&&!tx.sheikhAhmed;
     const activatedAt=getAutoProfitActivatedAt();
     if(autoEnabled && totalProfit>0 && nowTs>=activatedAt && !isProfitTxProcessed(txId)){
-        const rate=(isFinite(dinar)&&dinar>0)?dinar:0.3075;
+        const rate=(isFinite(dinar)&&dinar>0)?dinar:getDinarRate();
         const profitUsdt=parseFloat((totalProfit/rate).toFixed(3));
         if(profitUsdt>0){
             const cgtEntryId=nowTs+1;
@@ -2492,7 +2596,7 @@ function confirmEdit(){
                 targetTx.addedToCapital=false;
                 delete targetTx.capitalUsdtAdded;
             }else{
-                const rate=(isFinite(targetTx.dinarPrice)&&targetTx.dinarPrice>0)?targetTx.dinarPrice:(parseFloat(lsGet('dinar'))||0.3075);
+                const rate=(isFinite(targetTx.dinarPrice)&&targetTx.dinarPrice>0)?targetTx.dinarPrice:getDinarRate();
                 const newUsdt=parseFloat((np/rate).toFixed(3));
                 cgtData[cIdx].amount=newUsdt;
                 cgtData[cIdx].date=nd;
@@ -2727,6 +2831,7 @@ function cgtRender(){
         if(extraStats)extraStats.style.display=trades0.length?'grid':'none';
         if(cgtChart){cgtChart.destroy();cgtChart=null;}
         updateZakatCalculator(0);
+        renderMonthlyGainsReport([],[]);
         return;
     }
 
@@ -2784,7 +2889,7 @@ function cgtRender(){
     }
     const psUsdtEl=document.getElementById('cgtProfitSinceUpdateUsdt');
     if(psUsdtEl){
-        const usdtVal=profitSinceUpdate/0.3075;
+        const usdtVal=profitSinceUpdate/getDinarRate();
         psUsdtEl.innerText='≈ '+(profitSinceUpdate>=0?'+':'')+usdtVal.toLocaleString('en-US',{maximumFractionDigits:0})+' USDT';
         psUsdtEl.className='ex-subval-usdt '+(profitSinceUpdate>=0?'c-green':'c-red');
     }
@@ -2897,6 +3002,168 @@ function cgtRender(){
     });
 
     updateZakatCalculator(currentCapital);
+    renderMonthlyGainsReport(allData, capitals);
+}
+
+/* ════════════════════════════════════════════════════════════
+   📅 تقرير الأرباح الشهرية
+   - لكل إدخال (عدا أول إدخال): الفرق = رأس المال الحالي − السابق
+   - الموجب يُجمع في "الزيادات"، والسالب في "الخصومات (للعلم)" ولا يُطرح من الزيادات
+   - الشهر = شهر الإدخال الذي حدث فيه الفرق
+════════════════════════════════════════════════════════════ */
+let mgOpenMonths=null; // الشهور المفتوحة (تُحفظ أثناء الجلسة)
+function escHtml(s){
+    return String(s===undefined||s===null?'':s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function mgMonthOf(dateStr){
+    const n=String(dateStr||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const p=n.split('/');
+    if(p.length!==3)return null;
+    const m=parseInt(p[1],10),y=parseInt(p[2],10);
+    if(!isFinite(m)||!isFinite(y)||m<1||m>12)return null;
+    return {key:y+'-'+String(m).padStart(2,'0'),year:y,month:m};
+}
+function computeMonthlyGains(allData,capitals){
+    const months={},order=[];
+    allData.forEach((e,i)=>{
+        const ym=mgMonthOf(e.date);
+        if(!ym)return;
+        const cap=capitals[i];
+        const prev=i>0?capitals[i-1]:null;
+        if(!months[ym.key]){
+            months[ym.key]={key:ym.key,year:ym.year,month:ym.month,
+                opening:prev!==null?prev:cap,closing:cap,
+                gains:0,deductions:0,gainCount:0,
+                maxGain:0,maxGainDate:'',moves:[]};
+            order.push(ym.key);
+        }
+        const m=months[ym.key];
+        m.closing=cap;
+        const diff=prev!==null?parseFloat((cap-prev).toFixed(3)):null;
+        if(diff!==null){
+            if(diff>0){
+                m.gains+=diff;m.gainCount++;
+                if(diff>m.maxGain){m.maxGain=diff;m.maxGainDate=e.date+' '+to12h(e.time);}
+            }else if(diff<0){
+                m.deductions+=Math.abs(diff);
+            }
+        }
+        m.moves.push({date:e.date,time:e.time,type:e.type||'deposit',note:e.note||'',diff});
+    });
+    order.forEach(k=>{
+        const m=months[k];
+        m.gains=parseFloat(m.gains.toFixed(3));
+        m.deductions=parseFloat(m.deductions.toFixed(3));
+        m.net=parseFloat((m.closing-m.opening).toFixed(3));
+    });
+    return order.sort((a,b)=>b.localeCompare(a)).map(k=>months[k]); // الأحدث أولاً
+}
+function renderMonthlyGainsReport(allData,capitals){
+    const body=document.getElementById('monthlyGainsReportBody');
+    if(!body)return;
+    if(!allData||!allData.length){
+        body.innerHTML='<div class="mg-empty">لا توجد بيانات بعد — سجّل رأس المال لبدء التقرير</div>';
+        return;
+    }
+    const rate=getDinarRate();
+    const list=computeMonthlyGains(allData,capitals);
+    if(!list.length){
+        body.innerHTML='<div class="mg-empty">لا توجد بيانات بعد — سجّل رأس المال لبدء التقرير</div>';
+        return;
+    }
+    const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const now=new Date();
+    const curKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    const kwd=v=>(v*rate).toLocaleString('en-US',{maximumFractionDigits:2})+' KWD';
+    const signed=v=>(v>0?'+':(v<0?'-':''))+fmt(Math.abs(v));
+    const label=m=>monthNames[m.month-1]+' '+m.year;
+
+    if(mgOpenMonths===null)mgOpenMonths=new Set([list[0].key]);
+
+    // 📊 الإجمالي
+    const totalGains=list.reduce((s,m)=>s+m.gains,0);
+    const totalDed=list.reduce((s,m)=>s+m.deductions,0);
+    const withGains=list.filter(m=>m.gains>0);
+    const avg=withGains.length?totalGains/withGains.length:0;
+    const best=withGains.length?withGains.reduce((a,b)=>b.gains>a.gains?b:a):null;
+    const allOpen=list.every(m=>mgOpenMonths.has(m.key));
+    let html=`<div class="mg-summary">
+        <div class="mg-summary-head">
+            <span class="mg-summary-title">📊 إجمالي كل الشهور (${list.length})</span>
+            <button type="button" class="mg-toggle-all" onclick="mgToggleAll()">${allOpen?'قفل الكل ▲':'فتح الكل ▼'}</button>
+        </div>
+        <div class="mg-grid">
+            <div class="mg-cell"><div class="lbl">إجمالي الزيادات</div><div class="val c-green">+${fmt(totalGains)} USDT</div><div class="sub mg-kwd">≈ ${kwd(totalGains)}</div></div>
+            <div class="mg-cell"><div class="lbl">متوسط الزيادة / شهر</div><div class="val" style="color:var(--cyan)">+${fmt(avg)} USDT</div><div class="sub mg-kwd">≈ ${kwd(avg)}</div></div>
+            <div class="mg-cell"><div class="lbl">🏆 أفضل شهر</div><div class="val" style="color:var(--text);font-family:inherit;font-size:13px;">${best?label(best):'—'}</div><div class="sub c-green">${best?'+'+fmt(best.gains)+' USDT':''}</div></div>
+            <div class="mg-cell"><div class="lbl">كل الخصومات (للعلم)</div><div class="val mg-dim-red">${totalDed>0?'-'+fmt(totalDed):'0'} USDT</div><div class="sub">≈ ${kwd(totalDed)}</div></div>
+        </div>
+        <div class="mg-rate-line">سعر الدينار المستخدم: ${rate}</div>
+    </div>`;
+
+    // كارت لكل شهر
+    list.forEach(m=>{
+        const isCur=m.key===curKey;
+        const moves=[...m.moves].reverse().map(mv=>{
+            const typeLbl=mv.type==='expense'?'مصروف':(mv.type==='profit'?'ربح تلقائي':'تحديث');
+            const note=mv.note?' · '+escHtml(mv.note):'';
+            const diffHtml=mv.diff===null
+                ?'<span style="color:rgba(245,247,255,0.35)">بداية</span>'
+                :(mv.diff>=0
+                    ?`<span class="c-green">+${fmt(mv.diff)}</span>`
+                    :`<span class="mg-dim-red">-${fmt(Math.abs(mv.diff))}</span>`);
+            return `<div class="mg-move"><div class="mg-move-info"><div class="mg-move-date">${escHtml(mv.date)} ${escHtml(to12h(mv.time))}</div><div class="mg-move-type">${typeLbl}${note}</div></div><div class="mg-move-diff">${diffHtml}</div></div>`;
+        }).join('');
+        html+=`<details class="mg-month" data-key="${m.key}"${mgOpenMonths.has(m.key)?' open':''}>
+            <summary>
+                <div>
+                    <div class="mg-month-name">${label(m)}${isCur?' <span class="mg-month-cur">(الشهر الحالي)</span>':''}</div>
+                    <div class="mg-month-sub">${m.gainCount} زيادة · اضغط للتفاصيل</div>
+                </div>
+                <div class="mg-month-total">
+                    <div class="big">+${fmt(m.gains)} USDT</div>
+                    <div class="kwd">≈ ${kwd(m.gains)}</div>
+                </div>
+            </summary>
+            <div class="mg-month-body">
+                <div class="mg-grid">
+                    <div class="mg-cell"><div class="lbl">رأس المال أول الشهر</div><div class="val" style="color:var(--cyan)">${fmt(m.opening)} USDT</div></div>
+                    <div class="mg-cell"><div class="lbl">رأس المال آخر الشهر</div><div class="val" style="color:var(--cyan)">${fmt(m.closing)} USDT</div></div>
+                    <div class="mg-cell"><div class="lbl">إجمالي الزيادات</div><div class="val c-green">+${fmt(m.gains)} USDT</div><div class="sub mg-kwd">≈ ${kwd(m.gains)}</div></div>
+                    <div class="mg-cell"><div class="lbl">الخصومات (للعلم)</div><div class="val mg-dim-red">${m.deductions>0?'-'+fmt(m.deductions):'0'} USDT</div></div>
+                    <div class="mg-cell"><div class="lbl">الصافي</div><div class="val ${m.net>=0?'c-green':'c-red'}">${signed(m.net)} USDT</div><div class="sub mg-kwd">≈ ${m.net<0?'-':''}${kwd(Math.abs(m.net))}</div></div>
+                    <div class="mg-cell"><div class="lbl">أكبر زيادة في الشهر</div><div class="val c-green">${m.maxGain>0?'+'+fmt(m.maxGain)+' USDT':'—'}</div><div class="sub">${m.maxGain>0?escHtml(m.maxGainDate):''}</div></div>
+                </div>
+                <div class="mg-moves-title">تفصيل الحركات (الأحدث أولاً)</div>
+                ${moves}
+            </div>
+        </details>`;
+    });
+    body.innerHTML=html;
+    body.querySelectorAll('details.mg-month').forEach(d=>{
+        d.addEventListener('toggle',()=>{
+            if(d.open)mgOpenMonths.add(d.dataset.key);else mgOpenMonths.delete(d.dataset.key);
+            mgSyncToggleAllBtn();
+        });
+    });
+}
+function mgSyncToggleAllBtn(){
+    const body=document.getElementById('monthlyGainsReportBody');
+    const btn=body&&body.querySelector('.mg-toggle-all');
+    if(!btn)return;
+    const ds=[...body.querySelectorAll('details.mg-month')];
+    btn.textContent=ds.length&&ds.every(d=>d.open)?'قفل الكل ▲':'فتح الكل ▼';
+}
+function mgToggleAll(){
+    const body=document.getElementById('monthlyGainsReportBody');
+    if(!body)return;
+    const ds=[...body.querySelectorAll('details.mg-month')];
+    const openAll=!ds.every(d=>d.open);
+    ds.forEach(d=>{d.open=openAll;});
+    if(mgOpenMonths){ds.forEach(d=>{if(openAll)mgOpenMonths.add(d.dataset.key);else mgOpenMonths.delete(d.dataset.key);});}
+    mgSyncToggleAllBtn();
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -2904,6 +3171,11 @@ function cgtRender(){
 ════════════════════════════════════════════════════════════ */
 const ZAKAT_STATE_KEY = 'zakatCalculatorState_v1';
 const SHOW_ZAKAT_CALC_KEY = 'showZakatCalculatorSection_v1';
+const SHOW_MONTHLY_GAINS_KEY = 'showMonthlyGainsReport_v1';
+function isMonthlyGainsVisible() {
+    const val = lsGet(SHOW_MONTHLY_GAINS_KEY);
+    return val === null ? true : val === 'true';
+}
 
 function isZakatCalcVisible() {
     const val = lsGet(SHOW_ZAKAT_CALC_KEY);
@@ -2926,6 +3198,19 @@ function applySectionsVisibilityUI() {
         txtZakat.textContent = showZakat ? 'ظاهرة حالياً ✅ في صفحة Capital Tracker' : 'مخفية حالياً 👁️‍🗨️ من صفحة Capital Tracker';
         txtZakat.style.color = showZakat ? 'var(--green)' : 'rgba(245,247,255,0.5)';
     }
+
+    const showMonthly = isMonthlyGainsVisible();
+    const monthlyBox = document.getElementById('monthlyGainsReportCard');
+    if (monthlyBox) monthlyBox.style.display = showMonthly ? '' : 'none';
+    const chkMonthly = document.getElementById('cfgShowMonthlyGains');
+    if (chkMonthly) chkMonthly.checked = showMonthly;
+    const barMonthly = document.getElementById('settingMonthlyGainsVisBar');
+    if (barMonthly) barMonthly.classList.toggle('active-mode', showMonthly);
+    const txtMonthly = document.getElementById('settingMonthlyGainsVisText');
+    if (txtMonthly) {
+        txtMonthly.textContent = showMonthly ? 'ظاهر حالياً ✅ في صفحة Capital Tracker' : 'مخفي حالياً 👁️‍🗨️ من صفحة Capital Tracker';
+        txtMonthly.style.color = showMonthly ? 'var(--green)' : 'rgba(245,247,255,0.5)';
+    }
 }
 function toggleSectionVisibility(section, isVisible) {
     const v = Boolean(isVisible);
@@ -2933,6 +3218,11 @@ function toggleSectionVisibility(section, isVisible) {
         lsSet(SHOW_ZAKAT_CALC_KEY, v ? 'true' : 'false');
         if (typeof showCloudToast === 'function') {
             showCloudToast(v ? '🕌✅ تم إظهار حاسبة زكاة المال السنوية' : '🕌👁️‍🗨️ تم إخفاء حاسبة زكاة المال السنوية');
+        }
+    } else if (section === 'monthly') {
+        lsSet(SHOW_MONTHLY_GAINS_KEY, v ? 'true' : 'false');
+        if (typeof showCloudToast === 'function') {
+            showCloudToast(v ? '📅✅ تم إظهار تقرير الأرباح الشهرية' : '📅👁️‍🗨️ تم إخفاء تقرير الأرباح الشهرية');
         }
     }
     applySectionsVisibilityUI();
@@ -2996,8 +3286,7 @@ function getZakatCalculation(overrideCap) {
     const debt = isDeduct ? (parseFloat(document.getElementById('zakatDebtInput')?.value) || 0) : 0;
     const netBaseUsdt = Math.max(0, curCap - Math.max(0, debt));
     const zakatUsdt = parseFloat((netBaseUsdt * 0.025).toFixed(3));
-    const savedDinar = parseFloat(lsGet('dinar')) || parseFloat(document.getElementById('dinarPrice')?.value) || 0.3075;
-    const dinarRate = (isFinite(savedDinar) && savedDinar > 0) ? savedDinar : 0.3075;
+    const dinarRate = getDinarRate();
     const zakatKwd = parseFloat((zakatUsdt * dinarRate).toFixed(2));
     const zakatEgp = egpRate ? Math.round(zakatUsdt * egpRate) : null;
     return { curCap, debt, netBaseUsdt, zakatUsdt, zakatKwd, zakatEgp };
@@ -3187,7 +3476,8 @@ function buildBackupPayload() {
             autoAddProfitActivatedAt: lsGet(AUTO_PROFIT_ACTIVATED_AT_KEY) || '0',
             autoAddProfitProcessedIds: getProcessedProfitTxIds(),
             exchangeBadgeUrl: getExchangeBadgeUrl(),
-            showZakatCalc: isZakatCalcVisible() ? 'true' : 'false'
+            showZakatCalc: isZakatCalcVisible() ? 'true' : 'false',
+            showMonthlyGains: isMonthlyGainsVisible() ? 'true' : 'false'
         };
     }
     return payload;
@@ -3457,6 +3747,7 @@ async function applyRestoredPayload(payload, sourceName, silentAuto = false) {
         if (Array.isArray(payload.inputs.autoAddProfitProcessedIds)) lsSet(AUTO_PROFIT_PROCESSED_IDS_KEY, JSON.stringify(payload.inputs.autoAddProfitProcessedIds));
         if (payload.inputs.exchangeBadgeUrl) lsSet(EXCHANGE_BADGE_URL_KEY, payload.inputs.exchangeBadgeUrl);
         if (payload.inputs.showZakatCalc !== undefined) lsSet(SHOW_ZAKAT_CALC_KEY, String(payload.inputs.showZakatCalc));
+        if (payload.inputs.showMonthlyGains !== undefined) lsSet(SHOW_MONTHLY_GAINS_KEY, String(payload.inputs.showMonthlyGains));
         applySectionsVisibilityUI();
         loadInputs();
         syncExchangeBadgeHref();
