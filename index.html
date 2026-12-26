@@ -2247,7 +2247,8 @@ function buildDealMessage(){
     if(!(sell>0)||!(amount>0))return '';
     const n=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
     const due=Math.ceil(sell*amount*1000-1e-6)/1000; // لأقرب فلس لفوق
-    return 'المبلغ: '+n(amount*1000,2)+' جنيه مصري\nالسعر: '+n(sell,6)+' دينار لكل 1,000 جنيه\nالمطلوب: '+n(due,3)+' دينار كويتي';
+    const price=sell.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:6});
+    return 'المبلغ: '+n(amount,3)+' الف\nالسعر: '+price+' د.ك\nالمطلوب: '+n(due,3)+' د.ك';
 }
 function renderDealMessage(){
     const t=document.getElementById('dealMsgText'),b=document.getElementById('dealMsgBtn');
