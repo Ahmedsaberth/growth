@@ -1593,6 +1593,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
     <div class="cgt-summary">
         <div class="cgt-card"><div class="cgt-card-label">رأس المال الحالي</div><div class="cgt-card-value c-yellow" id="cgtCurrent">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">🇪🇬 بالجنيه المصري</div><div class="cgt-card-value c-orange" id="cgtCurrentEGP">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">🇰🇼 بالدينار الكويتي</div><div class="cgt-card-value c-green" id="cgtCurrentKWD">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">إجمالي النمو</div><div class="cgt-card-value" id="cgtTotalGrowth">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">نسبة النمو الكلية</div><div class="cgt-card-value" id="cgtTotalPct">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">عدد الإدخالات</div><div class="cgt-card-value c-blue" id="cgtCount">—</div></div>
@@ -2831,7 +2832,7 @@ function cgtRender(){
     const extraStats=document.getElementById('cgtExtraStats');
 
     if(!allData.length){
-        ['cgtCurrent','cgtCurrentEGP','cgtTotalGrowth','cgtTotalPct'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
+        ['cgtCurrent','cgtCurrentEGP','cgtCurrentKWD','cgtTotalGrowth','cgtTotalPct'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
         document.getElementById('cgtCount').innerText='0';
         // لا يوجد أي تحديث لرأس المال → اعرض إجمالي الأرباح بالكامل
         const trades0=safeJSON(lsGet('tradeHistory'), []);
@@ -2869,6 +2870,8 @@ function cgtRender(){
     document.getElementById('cgtCurrent').innerText=fmt(currentCapital)+' USDT';
     document.getElementById('cgtCount').innerText=allData.length;
     document.getElementById('cgtCurrentEGP').innerText=egpRate?fmtEGP(currentCapital*egpRate)+' ج.م':'—';
+    const kwdRate=getDinarRate(); // نفس سعر الدينار المستخدم في باقي التطبيق
+    document.getElementById('cgtCurrentKWD').innerText=kwdRate?(currentCapital*kwdRate).toLocaleString('en-US',{maximumFractionDigits:2})+' KWD':'—';
     const gEl=document.getElementById('cgtTotalGrowth');
     gEl.innerText=(totalGrowth>=0?'+':'')+fmt(totalGrowth)+' USDT';
     gEl.className='cgt-card-value '+(totalGrowth>=0?'c-green':'c-red');
