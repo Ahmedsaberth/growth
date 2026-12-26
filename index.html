@@ -1496,7 +1496,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             </div>
             <div class="deal-msg">
                 <div class="deal-msg-text" id="dealMsgText"></div>
-                <button type="button" class="btn-export" id="dealMsgBtn" onclick="copyDealMessage()">📋 نسخ رسالة الصفقة</button>
+                <button type="button" class="btn-export" id="dealMsgBtn" onclick="sendDealMessage()">📲 إرسال على واتساب</button>
             </div>
         </div>
         <div class="sheikh-card" id="sheikhCard">
@@ -2256,17 +2256,10 @@ function renderDealMessage(){
     t.textContent=m||'اكتب سعر البيع والمبلغ عشان الرسالة تجهز';
     b.disabled=!m;
 }
-function copyDealMessage(){
-    const m=buildDealMessage(),b=document.getElementById('dealMsgBtn');
-    if(!m)return;
-    const done=()=>{
-        b.textContent='✅ اتنسخت، الصقها في واتساب';
-        clearTimeout(b._timer);
-        b._timer=setTimeout(()=>{b.textContent='📋 نسخ رسالة الصفقة';},2000);
-    };
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(m).then(done).catch(()=>{fallbackCopy(m);done();});
-    }else{fallbackCopy(m);done();}
+/* يفتح واتساب والرسالة مكتوبة، والمستخدم يختار المحادثة ويبعت بنفسه */
+function sendDealMessage(){
+    const m=buildDealMessage();
+    if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
 }
 
 /* Quick Presets */
