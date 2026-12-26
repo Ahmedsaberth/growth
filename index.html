@@ -215,6 +215,10 @@ button:hover::after{opacity:1;}
 }
 /* مربع النتيجة: أعرض من باقي الخانات لحد قرب حواف الكارت */
 #quickResult{margin-left:-18px;margin-right:-18px;padding:20px 16px;font-size:14px;line-height:1.7;}
+/* رسالة الصفقة للعميل */
+.deal-msg{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(0,194,255,0.15);}
+.deal-msg-text{white-space:pre-line;padding:10px 14px;border-radius:8px;background:rgba(6,8,22,0.55);font-family:'Exo 2',sans-serif;font-size:14px;line-height:1.8;color:rgba(230,238,250,0.9);user-select:text;-webkit-user-select:text;}
+.deal-msg .btn-export:disabled{opacity:.45;cursor:default;box-shadow:none;}
 .profit-pos{color:var(--green);font-weight:bold;text-shadow:0 0 6px rgba(0,255,178,0.5);}
 
 /* ── HISTORY ── */
@@ -1490,6 +1494,10 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <div style="margin-top:10px;">صافي الربح الكلي بالـ <bdi>USDT</bdi>:&rlm;
                 <span id="netTotalUsdtLabel" style="font-weight:bold;font-size:17px;"></span></div>
             </div>
+            <div class="deal-msg">
+                <div class="deal-msg-text" id="dealMsgText"></div>
+                <button type="button" class="btn-export" id="dealMsgBtn" onclick="copyDealMessage()">📋 نسخ رسالة الصفقة</button>
+            </div>
         </div>
         <div class="sheikh-card" id="sheikhCard">
             <div class="sheikh-card-head">
@@ -2176,6 +2184,7 @@ function saveInputs(){
     }
     lsSet('sellKwd',document.getElementById('sellKwd').value);
     lsSet('amount',document.getElementById('totalAmount').value);
+    renderDealMessage();
     markLocalModified(false);
 }
 function loadInputs(){
@@ -2231,6 +2240,35 @@ function fallbackCopy(text){
     document.body.removeChild(ta);
 }
 
+/* رسالة الصفقة للعميل: المبلغ والسعر والمطلوب بس، من غير أي رقم ربح */
+function buildDealMessage(){
+    const sell=parseFloat(document.getElementById('sellKwd').value);
+    const amount=parseFloat(document.getElementById('totalAmount').value);
+    if(!(sell>0)||!(amount>0))return '';
+    const n=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d});
+    const due=Math.ceil(sell*amount*1000-1e-6)/1000; // لأقرب فلس لفوق
+    return 'المبلغ: '+n(amount*1000,2)+' جنيه مصري\nالسعر: '+n(sell,6)+' دينار لكل 1,000 جنيه\nالمطلوب: '+n(due,3)+' دينار كويتي';
+}
+function renderDealMessage(){
+    const t=document.getElementById('dealMsgText'),b=document.getElementById('dealMsgBtn');
+    if(!t||!b)return;
+    const m=buildDealMessage();
+    t.textContent=m||'اكتب سعر البيع والمبلغ عشان الرسالة تجهز';
+    b.disabled=!m;
+}
+function copyDealMessage(){
+    const m=buildDealMessage(),b=document.getElementById('dealMsgBtn');
+    if(!m)return;
+    const done=()=>{
+        b.textContent='✅ اتنسخت، الصقها في واتساب';
+        clearTimeout(b._timer);
+        b._timer=setTimeout(()=>{b.textContent='📋 نسخ رسالة الصفقة';},2000);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(m).then(done).catch(()=>{fallbackCopy(m);done();});
+    }else{fallbackCopy(m);done();}
+}
+
 /* Quick Presets */
 function setPreset(val){
     document.getElementById('totalAmount').value=val;
@@ -2284,6 +2322,7 @@ function calculateProfit(){
         x.innerText=(v>=0?'+':'')+v.toLocaleString('en-US',{maximumFractionDigits:2})+unit;
         x.style.color=el.style.color;x.style.textShadow=el.style.textShadow;
     });
+    renderDealMessage();
     document.getElementById('quickResult').style.display="block";
     return{base,net};
 }
