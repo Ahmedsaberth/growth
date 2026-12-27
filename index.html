@@ -732,6 +732,10 @@ tr:hover td{background:rgba(0,194,255,0.03);}
 .ext-in p{margin:0 0 10px;font-size:12.5px;line-height:1.7;color:rgba(214,226,250,0.75);}
 .ext-in input{margin-bottom:8px;}
 .ext-in .btn-export{margin-top:2px;}
+.ext-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ext-btns .btn-export{width:100%;}
+.ext-btns .ext-out,.badge-withdraw{background:rgba(124,92,255,0.12);color:#A48BFF;border:1px solid rgba(124,92,255,0.4);}
+#topExpBox{cursor:pointer;}
 .badge-external{background:rgba(0,194,255,0.1);color:var(--cyan);border:1px solid rgba(0,194,255,0.35);}
 .cgt-card{
   background:rgba(14,19,38,0.85);
@@ -1657,12 +1661,15 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <button class="btn-cgt-expense" id="expenseBtn" onclick="cgtAdd('expense')">➖ خصم / مصروف</button>
         </div>
         <details class="ext-box" id="extBox">
-            <summary>دخلت فلوس من برّه على رأس المال؟</summary>
+            <summary>فلوس استثنائية دخلت أو خرجت؟</summary>
             <div class="ext-in">
-                <p>بتزود رأس المال ومش بتتحسب ربح ولا نمو. سجّلها هنا قبل ما تعمل "تحديث رأس المال".</p>
-                <input type="number" inputmode="decimal" id="extInput" step="any" placeholder="المبلغ (USDT)" aria-label="مبلغ الفلوس اللي دخلت من برّه">
+                <p><b>خرجت:</b> شراء شقة، أو مبلغ هيرجعلك.<br><b>دخلت:</b> فلوس من برّه، أو مبلغ رجعلك.<br>بتغيّر رأس المال بس، ومش بتتحسب مصروف ولا ربح. سجّلها هنا قبل ما تعمل "تحديث رأس المال".</p>
+                <input type="number" inputmode="decimal" id="extInput" step="any" placeholder="المبلغ (USDT)" aria-label="المبلغ الاستثنائي">
                 <input type="text" id="extNote" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة">
-                <button type="button" class="btn-export" onclick="cgtAddExternal()">➕ ضيفها لرأس المال</button>
+                <div class="ext-btns">
+                    <button type="button" class="btn-export" onclick="cgtAddExceptional('external')">➕ دخلت</button>
+                    <button type="button" class="btn-export ext-out" onclick="cgtAddExceptional('withdraw')">➖ خرجت</button>
+                </div>
             </div>
         </details>
     </div>
@@ -1702,7 +1709,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
     <div class="cgt-stat-row" id="cgtStatRow" style="display:none;">
         <div class="cgt-stat-box"><div class="lbl">⏰ من آخر تحديث</div><div class="val" id="cgtSinceUpd">—</div><div class="sub" id="cgtSinceUpdDate"></div></div>
-        <div class="cgt-stat-box"><div class="lbl">💸 أكبر مصروف الشهر</div><div class="val c-red" id="cgtTopExp">—</div><div class="sub" id="cgtTopExpInfo"></div></div>
+        <div class="cgt-stat-box" id="topExpBox" role="button" tabindex="0" onclick="if(this.dataset.id)cgtOpenEdit(+this.dataset.id)"><div class="lbl">💸 أكبر مصروف الشهر</div><div class="val c-red" id="cgtTopExp">—</div><div class="sub" id="cgtTopExpInfo"></div></div>
         <div class="cgt-stat-box"><div class="lbl">⏳ فترة الاحتفاظ</div><div class="val c-blue" id="cgtDuration">—</div><div class="sub">من أول إدخال للآخر</div></div>
     </div>
 
@@ -1778,6 +1785,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <button class="filter-btn" onclick="cgtSetFilter('deposit',this)">📌 التحديثات فقط</button>
             <button class="filter-btn" onclick="cgtSetFilter('profit',this)">💹 الأرباح التلقائية</button>
             <button class="filter-btn" onclick="cgtSetFilter('expense',this)">❤️ المصروفات فقط</button>
+            <button class="filter-btn" onclick="cgtSetFilter('exceptional',this)">💼 الاستثنائية</button>
         </div>
         <div class="cgt-table-scroll">
             <table>
@@ -1805,7 +1813,8 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <option value="deposit">📌 تحديث رأس المال</option>
                 <option value="profit">💹 ربح معاملة تلقائي</option>
                 <option value="expense">❤️ خصم / مصروف</option>
-                <option value="external">💼 فلوس من برّه (مش ربح)</option>
+                <option value="withdraw">🏠 خرجت استثنائي (مش مصروف)</option>
+                <option value="external">💼 دخلت من برّه (مش ربح)</option>
             </select>
             <label>المبلغ (USDT)</label><input type="number" id="cgtEditAmount" step="any">
             <label>التاريخ (DD/MM/YYYY)</label><input type="text" id="cgtEditDate" placeholder="مثال: 24/04/2026">
@@ -2893,6 +2902,7 @@ function syncLinkedTrade(entry,usdt){
  *   deposit  → يُعيّن رأس المال مباشرةً (آخر قيمة مُدخلة هي رأس المال الجديد)
  *   profit   → يُضاف صافي ربح المعاملة تلقائياً إلى رأس المال الحالي
  *   expense  → يُطرح من رأس المال الحالي
+ *   withdraw → فلوس خرجت استثنائي (شقة / مبلغ هيرجع): تُطرح من رأس المال ولا تُحسب مصروفاً في أي حساب
  *   external → فلوس دخلت من برّه: تُضاف لرأس المال ولا تُحسب نمواً ولا ربحاً في أي تقرير
  */
 function calcRunningCapital(data){
@@ -2901,6 +2911,8 @@ function calcRunningCapital(data){
         const t=e.type||'deposit';
         if(t==='expense'){
             cap=parseFloat((cap-e.amount).toFixed(3)); // خصم من الرصيد الحالي
+        } else if(t==='withdraw'){
+            cap=parseFloat((cap-e.amount).toFixed(3)); // خروج استثنائي: مش مصروف
         } else if(t==='external'){
             cap=parseFloat((cap+e.amount).toFixed(3)); // فلوس من برّه: بتزود رأس المال ومش ربح
         } else if(t==='profit'){
@@ -2948,18 +2960,19 @@ async function cgtAdd(type){
     cgtRender();
 }
 
-function cgtAddExternal(){
+// فلوس استثنائية: external دخلت / withdraw خرجت. بتأثر على رأس المال بس
+function cgtAddExceptional(type){
     const inp=document.getElementById('extInput'),nt=document.getElementById('extNote');
     const val=parseFloat(inp.value);
     if(!(val>0)){showAppAlert('اكتب المبلغ الأول');return;}
     const now=new Date(),data=cgtGetData();
-    data.push({id:Date.now(),date:now.toLocaleDateString('en-GB'),time:now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),amount:val,type:'external',note:nt.value.trim()});
+    data.push({id:Date.now(),date:now.toLocaleDateString('en-GB'),time:now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),amount:val,type,note:nt.value.trim()});
     data.sort((a,b)=>parseDatetime(a)-parseDatetime(b));
     cgtSaveData(data);
     inp.value='';nt.value='';
     document.getElementById('extBox').open=false;
     cgtRender();
-    if(typeof showCloudToast==='function')showCloudToast('اتضاف '+fmt(val)+' USDT لرأس المال، من غير ما يتحسب ربح');
+    if(typeof showCloudToast==='function')showCloudToast(type==='external'?'اتضاف '+fmt(val)+' USDT لرأس المال، من غير ما يتحسب ربح':'اتخصم '+fmt(val)+' USDT من رأس المال، من غير ما يتحسب مصروف');
 }
 
 async function cgtDelete(id){
@@ -3065,7 +3078,7 @@ function cgtHandleImport(event){
                 const date=cols[0]?normDate(cols[0]):new Date().toLocaleDateString('en-GB');
                 const time=cols[1]?normTime(cols[1]):'00:00';
                 if(!date||!time){bad++;return;}
-                const item={id:Date.now()+Math.random(),date,time,amount,type:['deposit','expense','profit','external'].includes(cols[5])?cols[5]:'deposit',note:cols[6]||''};
+                const item={id:Date.now()+Math.random(),date,time,amount,type:['deposit','expense','profit','external','withdraw'].includes(cols[5])?cols[5]:'deposit',note:cols[6]||''};
                 const k=keyOf(item),n=have.get(k)||0;
                 if(n>0){have.set(k,n-1);dup++;return;}
                 imported.push(item);
@@ -3204,7 +3217,7 @@ function cgtRender(){
     const capById={};allData.forEach((e,i)=>capById[e.id]=capitals[i]);
 
     // Filter for table display
-    const displayData=cgtFilter==='all'?allData:allData.filter(e=>(e.type||'deposit')===cgtFilter);
+    const displayData=cgtFilter==='all'?allData:cgtFilter==='exceptional'?allData.filter(e=>e.type==='external'||e.type==='withdraw'):allData.filter(e=>(e.type||'deposit')===cgtFilter);
 
     // Render table rows (newest first)
     [...displayData].reverse().forEach(entry=>{
@@ -3217,17 +3230,21 @@ function cgtRender(){
         const isExp=eType==='expense';
         const isProf=eType==='profit';
         const isExt=eType==='external';
+        const isOut=eType==='withdraw';
+        const excCls=isExt?'c-yellow':isOut?'c-blue':'';
         const egpVal=egpRate?runCap*egpRate:null;
         const egpStr=egpVal!==null?`<span style="color:#FF9A3C;font-weight:bold;">${fmtEGP(egpVal)}</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
-        const diffStr=diff!==null?`<span class="${isExt?'c-yellow':diff>=0?'c-green':'c-red'}">${diff>=0?'+':''}${fmt(diff)}</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
-        const pctStr=pct!==null?`<span class="${isExt?'c-yellow':pct>=0?'c-green':'c-red'}">${pct>=0?'+':''}${pct.toFixed(2)}%</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
+        const diffStr=diff!==null?`<span class="${excCls||(diff>=0?'c-green':'c-red')}">${diff>=0?'+':''}${fmt(diff)}</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
+        const pctStr=pct!==null?`<span class="${excCls||(pct>=0?'c-green':'c-red')}">${pct>=0?'+':''}${pct.toFixed(2)}%</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
         const badge=isExp
             ? `<span class="badge badge-expense">مصروف</span>`
             : isExt ? `<span class="badge badge-external">من برّه</span>`
+            : isOut ? `<span class="badge badge-withdraw">خروج استثنائي</span>`
             : (isProf ? `<span class="badge badge-profit">ربح تلقائي</span>` : `<span class="badge badge-deposit">تحديث</span>`);
         const amtDisp=isExp
             ? `<span style="color:#FF3A6E;font-weight:bold;">-${fmt(entry.amount)}</span>`
             : isExt ? `<span style="color:#00C2FF;font-weight:bold;">+${fmt(entry.amount)}</span>`
+            : isOut ? `<span style="color:#A48BFF;font-weight:bold;">-${fmt(entry.amount)}</span>`
             : (isProf ? `<span style="color:#00FFB2;font-weight:bold;">+${fmt(entry.amount)}</span>` : `<span style="color:#00C2FF;font-weight:bold;">${fmt(entry.amount)}</span>`);
         const capDisp=`<span style="color:#00C2FF;font-weight:bold;">${fmt(runCap)}</span>`;
         const noteDisp=entry.note?`<span class="note-badge" title="${entry.note}">${entry.note}</span>`:'<span style="color:rgba(245,247,255,0.25)">—</span>';
@@ -3240,7 +3257,7 @@ function cgtRender(){
     const pointColors=capitals.map((c,i)=>{
         if(i===0)return '#00C2FF';
         const e=allData[i];
-        return e.type==='external'?'#00C2FF':(e.type||'deposit')==='expense'?'#FF3A6E':(c>=capitals[i-1]?'#00FFB2':'#FF3A6E');
+        return e.type==='external'?'#00C2FF':e.type==='withdraw'?'#A48BFF':(e.type||'deposit')==='expense'?'#FF3A6E':(c>=capitals[i-1]?'#00FFB2':'#FF3A6E');
     });
     const datasets=[{
         label:'رأس المال (USDT)',
@@ -3284,9 +3301,9 @@ function cgtRender(){
                             if(ctx.datasetIndex!==0)return;
                             const e=allData[ctx.dataIndex];
                             const t=e.type||'deposit';
-                            const typeLbl=t==='external'?'💼 فلوس من برّه (مش ربح)':t==='expense'?'❤️ مصروف':(t==='profit'?'💹 ربح معاملة تلقائي':'📌 تحديث رأس المال');
+                            const typeLbl=t==='withdraw'?'🏠 خروج استثنائي (مش مصروف)':t==='external'?'💼 فلوس من برّه (مش ربح)':t==='expense'?'❤️ مصروف':(t==='profit'?'💹 ربح معاملة تلقائي':'📌 تحديث رأس المال');
                             const lines=['النوع: '+typeLbl];
-                            lines.push((t==='external'?'اتضاف: +':t==='expense'?'خصم: -':(t==='profit'?'ربح مضاف: +':'رأس المال: '))+fmt(e.amount)+' USDT');
+                            lines.push((t==='withdraw'?'خرج: -':t==='external'?'اتضاف: +':t==='expense'?'خصم: -':(t==='profit'?'ربح مضاف: +':'رأس المال: '))+fmt(e.amount)+' USDT');
                             if(e.note)lines.push('ملاحظة: '+e.note);
                             return lines;
                         }
@@ -3364,6 +3381,7 @@ function renderExpenseCards(allData,currentCapital){
 
     // أكبر مصروف الشهر ده
     const top=exps.filter(e=>idx(e)===cur).reduce((a,e)=>!a||e.amount>a.amount?e:a,null);
+    document.getElementById('topExpBox').dataset.id=top?top.id:'';
     document.getElementById('cgtTopExp').innerText=top?'-'+fmt(top.amount)+' USDT':'0 USDT';
     document.getElementById('cgtTopExpInfo').innerText=top?top.date+(top.note?'\n'+top.note:''):'لسه مفيش مصروفات';
 }
@@ -3377,7 +3395,7 @@ function computeMonthlyGains(allData,capitals){
         if(!months[ym.key]){
             months[ym.key]={key:ym.key,year:ym.year,month:ym.month,
                 opening:prev!==null?prev:cap,closing:cap,
-                gains:0,deductions:0,external:0,gainCount:0,
+                gains:0,deductions:0,external:0,withdrawn:0,gainCount:0,
                 maxGain:0,maxGainDate:'',moves:[]};
             order.push(ym.key);
         }
@@ -3386,6 +3404,8 @@ function computeMonthlyGains(allData,capitals){
         const diff=prev!==null?parseFloat((cap-prev).toFixed(3)):null;
         if(e.type==='external'){
             m.external+=e.amount; // مش زيادة ولا ربح
+        }else if(e.type==='withdraw'){
+            m.withdrawn+=e.amount; // مش مصروف ولا خصم
         }else if(diff!==null){
             if(diff>0){
                 m.gains+=diff;m.gainCount++;
@@ -3401,9 +3421,11 @@ function computeMonthlyGains(allData,capitals){
         m.gains=parseFloat(m.gains.toFixed(3));
         m.deductions=parseFloat(m.deductions.toFixed(3));
         m.external=parseFloat(m.external.toFixed(3));
-        // لو أول إدخال في السجل كله كان فلوس من برّه، فهي أصلاً رصيد البداية
-        const extAsOpening=allData[0].type==='external'&&mgMonthOf(allData[0].date)?.key===k?allData[0].amount:0;
-        m.net=parseFloat((m.closing-m.opening-(m.external-extAsOpening)).toFixed(3));
+        m.withdrawn=parseFloat(m.withdrawn.toFixed(3));
+        // لو أول إدخال في السجل كله كان استثنائي، فهو أصلاً رصيد البداية
+        const f=allData[0],fAmt=f.type==='external'?f.amount:f.type==='withdraw'?-f.amount:0;
+        const asOpening=fAmt&&mgMonthOf(f.date)?.key===k?fAmt:0;
+        m.net=parseFloat((m.closing-m.opening-(m.external-m.withdrawn-asOpening)).toFixed(3));
     });
     return order.sort((a,b)=>b.localeCompare(a)).map(k=>months[k]); // الأحدث أولاً
 }
@@ -3454,10 +3476,12 @@ function renderMonthlyGainsReport(allData,capitals){
     list.forEach(m=>{
         const isCur=m.key===curKey;
         const moves=[...m.moves].reverse().map(mv=>{
-            const typeLbl=mv.type==='external'?'فلوس من برّه (مش ربح)':mv.type==='expense'?'مصروف':(mv.type==='profit'?'ربح تلقائي':'تحديث');
+            const typeLbl=mv.type==='withdraw'?'خروج استثنائي (مش مصروف)':mv.type==='external'?'فلوس من برّه (مش ربح)':mv.type==='expense'?'مصروف':(mv.type==='profit'?'ربح تلقائي':'تحديث');
             const note=mv.note?' · '+escHtml(mv.note):'';
             const diffHtml=mv.diff===null
                 ?'<span style="color:rgba(245,247,255,0.35)">بداية</span>'
+                :mv.type==='withdraw'
+                    ?`<span class="c-blue">${fmt(mv.diff)}</span>`
                 :mv.type==='external'
                     ?`<span class="c-yellow">+${fmt(mv.diff)}</span>`
                 :(mv.diff>=0
@@ -3485,6 +3509,7 @@ function renderMonthlyGainsReport(allData,capitals){
                     <div class="mg-cell"><div class="lbl">الصافي</div><div class="val ${m.net>=0?'c-green':'c-red'}">${signed(m.net)} USDT</div><div class="sub mg-kwd">≈ ${m.net<0?'-':''}${kwd(Math.abs(m.net))}</div></div>
                     <div class="mg-cell"><div class="lbl">أكبر زيادة في الشهر</div><div class="val c-green">${m.maxGain>0?'+'+fmt(m.maxGain)+' USDT':'—'}</div><div class="sub">${m.maxGain>0?escHtml(m.maxGainDate):''}</div></div>
                     ${m.external>0?`<div class="mg-cell"><div class="lbl">فلوس من برّه (مش ربح)</div><div class="val c-yellow">+${fmt(m.external)} USDT</div></div>`:''}
+                    ${m.withdrawn>0?`<div class="mg-cell"><div class="lbl">خروج استثنائي (مش مصروف)</div><div class="val c-blue">-${fmt(m.withdrawn)} USDT</div></div>`:''}
                 </div>
                 <div class="mg-moves-title">تفصيل الحركات (الأحدث أولاً)</div>
                 ${moves}
