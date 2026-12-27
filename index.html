@@ -1474,9 +1474,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
   white-space: pre-line;
 }
 
-/* ── علامة المُلا: سعر قديم ── */
-.egp-pill.old .egp-pill-dot{background:var(--orange);box-shadow:none;}
-.egp-pill.old .egp-pill-val,.egp-pill.old .egp-pill-time{color:var(--orange);display:inline;}
 </style>
 </head>
 <body>
@@ -2083,22 +2080,6 @@ function showPage(id,btn){
 }
 
 /* ════════════════════════════════
-   سعر المُلا للعلامة (فرع prices، بيحدّثه .github/workflows/prices.yml)
-   الملف عام وفيه أسعار Binance والملا بس.
-════════════════════════════════ */
-const MKT_STALE_MIN=240;
-let mktData=null, mktOffline=false;
-const MKT_URL='https://raw.githubusercontent.com/Ahmedsaberth/growth/prices/prices.json';
-function mktIsOld(){ const t=Date.parse(mktData&&mktData.updated); return mktOffline||!isFinite(t)||Date.now()-t>MKT_STALE_MIN*60000; }
-async function mktFetch(){
-    try{
-        const r=await fetch(MKT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});
-        if(!r.ok)throw new Error(r.status);
-        mktData=await r.json(); mktOffline=false; lsSet('mktPrices',JSON.stringify(mktData));
-    }catch(e){ mktData=safeJSON(lsGet('mktPrices'),null); mktOffline=true; }
-}
-
-/* ════════════════════════════════
    P1 — DAILY PROFIT CALCULATOR
 ════════════════════════════════ */
 let editingIndex=-1;
@@ -2165,7 +2146,7 @@ function syncAutoProfitUI(){
     }
 }
 
-window.onload=function(){loadInputs();syncExchangeBadgeHref();syncAutoProfitUI();loadZakatState();applySectionsVisibilityUI();populateSettingsTab();displayHistory();cgtRender();egpMiniUpdate();setInterval(egpMiniUpdate,60000);initCloudSyncSystem();initPWASystem();};
+window.onload=function(){loadInputs();syncExchangeBadgeHref();syncAutoProfitUI();loadZakatState();applySectionsVisibilityUI();populateSettingsTab();displayHistory();cgtRender();egpMiniUpdate();setInterval(egpMiniUpdate,5000);initCloudSyncSystem();initPWASystem();};
 
 /* ── EGP Circular Badge & Customizable URL ── */
 const DEFAULT_EXCHANGE_BADGE_URL='https://www.almullaexchange.com/en/';
@@ -2231,13 +2212,28 @@ function openAlMullaExchange(e){
     if(win){ try{ win.opener=null; }catch(_){} }
     else window.location.href=url; // فقط إذا منع المتصفح فتح التبويب فعلاً
 }
-/* سعر المُلا الفعلي من ملف الأسعار، مش تقدير */
 async function egpMiniUpdate(){
-    await mktFetch();
-    const m=parseFloat(mktData&&mktData.mulla), ok=isFinite(m)&&m>0;
-    document.getElementById('egpMiniPrice').innerText=ok?m.toFixed(3):'···';
-    document.getElementById('egpCircle').classList.toggle('old',!ok||mktIsOld());
-    document.getElementById('egpMiniTime').innerText=!ok?'غير متاح':mktIsOld()?'قديم':'';
+    const priceEl=document.getElementById('egpMiniPrice');
+    const timeEl=document.getElementById('egpMiniTime');
+    const egpEl=document.getElementById('egpMiniEGP');
+    try{
+        const res=await fetch('https://api.exchangerate-api.com/v4/latest/EGP');
+        const d=await res.json();
+        const kwdRate=d.rates.KWD;
+        // معامل الصرافة (Al Mulla): يرفع سعر السوق ليطابق سعر الصرافة الفعلي.
+        // السوق ≈ 5.920 لكل 1000 جنيه، والصرافة تعرض ≈ 6.072 → المعامل = 6.072/5.920 ≈ 1.0257.
+        // عدّل هذا الرقم فقط لو تغيّر فرق الصرافة عن السوق مستقبلاً.
+        const DEALER_MARKUP=1.0257;
+        const kwdResult=(1000*kwdRate*DEALER_MARKUP).toFixed(3);
+        // EGP equivalent of 1 KWD (inverse)
+        const egpPer1Kwd = kwdRate>0?(1/kwdRate).toFixed(0):'—';
+        if(priceEl)priceEl.innerText=kwdResult;
+        if(egpEl)egpEl.innerText='= '+Number((1000)).toLocaleString()+' جنيه مصري';
+        if(timeEl)timeEl.innerText='آخر تحديث '+nowTime12();
+    }catch(e){
+        if(priceEl)priceEl.innerText='···';
+        if(timeEl)timeEl.innerText='تعذّر الاتصال';
+    }
 }
 
 /* ── المصدر الوحيد لسعر تحويل USDT ↔ KWD: آخر رقم في خانة "سعر شراء الدينار" ── */
