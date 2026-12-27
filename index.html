@@ -1685,6 +1685,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div class="cgt-extra-card red-card">
             <div class="ex-lbl">❤️ مصروفات الشهر الحالي</div>
             <div class="ex-val c-red" id="cgtTotalExpenses">—</div>
+            <div class="ex-subval-usdt c-red" id="cgtMonthExpensesEGP"></div>
         </div>
         <div class="cgt-extra-card blue-card">
             <div class="ex-lbl">📊 صافي نمو رأس المال</div>
@@ -3108,6 +3109,7 @@ function cgtRender(){
     if(!allData.length){
         ['cgtCurrent','cgtCurrentEGP','cgtCurrentKWD','cgtTotalGrowth','cgtTotalPct','cgtTotalExpenses'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
         document.getElementById('cgtCount').innerText='0';
+        document.getElementById('cgtMonthExpensesEGP').innerText='';
         // لا يوجد أي تحديث لرأس المال → اعرض إجمالي الأرباح بالكامل
         const trades0=safeJSON(lsGet('tradeHistory'), []);
         const totalProfit0=trades0.filter(t=>!t.sheikhAhmed).reduce((s,t)=>s+(t.totalProfit||0),0);
@@ -3159,6 +3161,8 @@ function cgtRender(){
     // Extra stats
     document.getElementById('cgtTotalDeposits').innerText=fmt(lastDepositVal)+' USDT';
     document.getElementById('cgtTotalExpenses').innerText=(monthExpenses>0?'-':'')+fmt(monthExpenses)+' USDT';
+    // نفس القيمة بالجنيه، بنفس سعر مربع "بالجنيه المصري"
+    document.getElementById('cgtMonthExpensesEGP').innerText=egpRate?'≈ '+fmtEGP(monthExpenses*egpRate)+' ج.م':'';
     const nEl=document.getElementById('cgtNetGrowth');
     nEl.innerText=(totalGrowth>=0?'+':'')+fmt(totalGrowth)+' USDT';
     nEl.className='ex-val '+(totalGrowth>=0?'c-green':'c-red');
