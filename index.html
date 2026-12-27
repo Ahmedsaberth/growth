@@ -722,6 +722,7 @@ tr:hover td{background:rgba(0,194,255,0.03);}
 .cgt-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
 @media(min-width:500px){.cgt-summary{grid-template-columns:repeat(3,1fr);}}
 @media(max-width:499px){.cgt-stat-row .cgt-stat-box:last-child{grid-column:1/-1;}}
+#cgtTopExpInfo{line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;}
 .ext-box{margin-top:14px;text-align:center;}
 .ext-box summary{display:inline-block;padding:8px 10px;font-size:12px;color:rgba(170,215,245,0.6);cursor:pointer;list-style:none;}
 .ext-box summary::-webkit-details-marker{display:none;}
@@ -1671,9 +1672,9 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div class="cgt-card"><div class="cgt-card-label">رأس المال الحالي</div><div class="cgt-card-value c-yellow" id="cgtCurrent">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">🇪🇬 بالجنيه المصري</div><div class="cgt-card-value c-orange" id="cgtCurrentEGP">—</div></div>
         <div class="cgt-card"><div class="cgt-card-label">🇰🇼 بالدينار الكويتي</div><div class="cgt-card-value c-green" id="cgtCurrentKWD">—</div></div>
-        <div class="cgt-card"><div class="cgt-card-label">إجمالي النمو</div><div class="cgt-card-value" id="cgtTotalGrowth">—</div></div>
-        <div class="cgt-card"><div class="cgt-card-label">نسبة النمو الكلية</div><div class="cgt-card-value" id="cgtTotalPct">—</div></div>
-        <div class="cgt-card"><div class="cgt-card-label">عدد الإدخالات</div><div class="cgt-card-value c-blue" id="cgtCount">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">متوسط مصروفك الشهري</div><div class="cgt-card-value c-orange" id="cgtAvgExp">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label" id="cgtExpVsLastLbl">مصروفك عن اللي فات</div><div class="cgt-card-value" id="cgtExpVsLast">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">رأس المال يكفيك</div><div class="cgt-card-value c-blue" id="cgtRunway">—</div></div>
     </div>
 
     <!-- New: Deposits / Expenses / Net cards -->
@@ -1700,7 +1701,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
     <div class="cgt-stat-row" id="cgtStatRow" style="display:none;">
         <div class="cgt-stat-box"><div class="lbl">🏆 أعلى قيمة</div><div class="val c-green" id="cgtMax">—</div><div class="sub" id="cgtMaxDate"></div></div>
-        <div class="cgt-stat-box"><div class="lbl">📉 أدنى قيمة</div><div class="val c-red" id="cgtMin">—</div><div class="sub" id="cgtMinDate"></div></div>
+        <div class="cgt-stat-box"><div class="lbl">💸 أكبر مصروف الشهر</div><div class="val c-red" id="cgtTopExp">—</div><div class="sub" id="cgtTopExpInfo"></div></div>
         <div class="cgt-stat-box"><div class="lbl">⏳ فترة الاحتفاظ</div><div class="val c-blue" id="cgtDuration">—</div><div class="sub">من أول إدخال للآخر</div></div>
     </div>
 
@@ -3107,8 +3108,7 @@ function cgtRender(){
     const extraStats=document.getElementById('cgtExtraStats');
 
     if(!allData.length){
-        ['cgtCurrent','cgtCurrentEGP','cgtCurrentKWD','cgtTotalGrowth','cgtTotalPct','cgtTotalExpenses'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
-        document.getElementById('cgtCount').innerText='0';
+        ['cgtCurrent','cgtCurrentEGP','cgtCurrentKWD','cgtAvgExp','cgtExpVsLast','cgtRunway','cgtTotalExpenses'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
         document.getElementById('cgtMonthExpensesEGP').innerText='';
         // لا يوجد أي تحديث لرأس المال → اعرض إجمالي الأرباح بالكامل
         const trades0=safeJSON(lsGet('tradeHistory'), []);
@@ -3136,7 +3136,6 @@ function cgtRender(){
     const firstIdx=firstDeposit?allData.indexOf(firstDeposit):-1;
     const externalIn=firstDeposit?allData.reduce((s,e,i)=>s+(i>firstIdx&&e.type==='external'?e.amount:0),0):0;
     const totalGrowth=parseFloat((currentCapital-baseCapital-externalIn).toFixed(3));
-    const totalPct=baseCapital>0?(totalGrowth/baseCapital)*100:0; // على رأس مال البداية، والفلوس اللي من برّه ما بتأثرش
 
     // آخر تحديث لرأس المال (آخر إيداع)
     const lastDeposit=[...allData].reverse().find(e=>(e.type||'deposit')==='deposit');
@@ -3147,16 +3146,10 @@ function cgtRender(){
 
     // Update summary cards
     document.getElementById('cgtCurrent').innerText=fmt(currentCapital)+' USDT';
-    document.getElementById('cgtCount').innerText=allData.length;
     document.getElementById('cgtCurrentEGP').innerText=egpRate?fmtEGP(currentCapital*egpRate)+' ج.م':'—';
     const kwdRate=getDinarRate(); // نفس سعر الدينار المستخدم في باقي التطبيق
     document.getElementById('cgtCurrentKWD').innerText=kwdRate?(currentCapital*kwdRate).toLocaleString('en-US',{maximumFractionDigits:2})+' KWD':'—';
-    const gEl=document.getElementById('cgtTotalGrowth');
-    gEl.innerText=(totalGrowth>=0?'+':'')+fmt(totalGrowth)+' USDT';
-    gEl.className='cgt-card-value '+(totalGrowth>=0?'c-green':'c-red');
-    const pEl=document.getElementById('cgtTotalPct');
-    pEl.innerText=(totalPct>=0?'+':'')+totalPct.toFixed(2)+'%';
-    pEl.className='cgt-card-value '+(totalPct>=0?'c-green':'c-red');
+    renderExpenseCards(allData,currentCapital);
 
     // Extra stats
     document.getElementById('cgtTotalDeposits').innerText=fmt(lastDepositVal)+' USDT';
@@ -3200,13 +3193,11 @@ function cgtRender(){
     }
     if(extraStats)extraStats.style.display='grid';
 
-    // Min / max on running capitals
-    let maxCap=capitals[0],maxI=0,minCap=capitals[0],minI=0;
-    capitals.forEach((c,i)=>{if(c>maxCap){maxCap=c;maxI=i;}if(c<minCap){minCap=c;minI=i;}});
+    // Max on running capitals
+    let maxCap=capitals[0],maxI=0;
+    capitals.forEach((c,i)=>{if(c>maxCap){maxCap=c;maxI=i;}});
     document.getElementById('cgtMax').innerText=fmt(maxCap)+' USDT';
     document.getElementById('cgtMaxDate').innerText=allData[maxI].date;
-    document.getElementById('cgtMin').innerText=fmt(minCap)+' USDT';
-    document.getElementById('cgtMinDate').innerText=allData[minI].date;
     const diffMs=parseDatetime(allData[allData.length-1])-parseDatetime(allData[0]);
     const diffDays=Math.round(diffMs/86400000);
     document.getElementById('cgtDuration').innerText=diffDays===0?'نفس اليوم':diffDays+' يوم';
@@ -3332,6 +3323,38 @@ function mgMonthOf(dateStr){
     const m=parseInt(p[1],10),y=parseInt(p[2],10);
     if(!isFinite(m)||!isFinite(y)||m<1||m>12)return null;
     return {key:y+'-'+String(m).padStart(2,'0'),year:y,month:m};
+}
+// مربعات المصروفات: المتوسط الشهري، المقارنة بالشهر اللي فات، رأس المال يكفي كام شهر، أكبر مصروف الشهر ده
+function renderExpenseCards(allData,currentCapital){
+    const now=new Date(),cur=now.getFullYear()*12+now.getMonth(),today=now.getDate();
+    const idx=e=>{const m=mgMonthOf(e.date);return m?m.year*12+m.month-1:null;};
+    const exps=allData.filter(e=>e.type==='expense'&&idx(e)!==null);
+    const sum=l=>l.reduce((s,e)=>s+e.amount,0);
+    const show=(id,txt,cls)=>{const el=document.getElementById(id);el.innerText=txt;if(cls!==undefined)el.className='cgt-card-value '+cls;};
+
+    // المتوسط: آخر 3 شهور كاملة (أو الموجود منها لو السجل أحدث من كده)
+    const known=allData.map(idx).filter(x=>x!==null);
+    const months=Math.min(3,known.length?cur-Math.min(...known):0);
+    const avg=months>0?sum(exps.filter(e=>idx(e)<cur&&idx(e)>=cur-months))/months:0;
+    show('cgtAvgExp',months>0?fmt(Math.round(avg))+' USDT':'—');
+
+    // رأس المال يكفي كام شهر بنفس معدل الصرف
+    const n=avg>0&&currentCapital>0?Math.floor(currentCapital/avg+1e-9):null;
+    show('cgtRunway',n===null?'—':n<1?'أقل من شهر':n===1?'شهر':n===2?'شهرين':n>120?'+10 سنين':n+(n<=10?' شهور':' شهر'));
+
+    // لحد نفس اليوم من الشهر اللي فات (ولو النهارده آخر يوم في الشهر، نقارن بالشهر اللي فات كله)
+    const lastDay=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()===today;
+    const dayOf=e=>new Date(parseDatetime(e)).getDate();
+    const thisM=sum(exps.filter(e=>idx(e)===cur));
+    const prevM=sum(exps.filter(e=>idx(e)===cur-1&&(lastDay||dayOf(e)<=today)));
+    document.getElementById('cgtExpVsLastLbl').innerText='مصروفك عن '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][(cur-1)%12];
+    const pct=prevM>0?Math.round((thisM-prevM)/prevM*100):null;
+    show('cgtExpVsLast',pct===null?'—':pct===0?'زي بعض':(pct<0?'أقل ':'أكتر ')+Math.abs(pct).toLocaleString('en-US')+'%',pct===null||pct===0?'c-blue':pct<0?'c-green':'c-red');
+
+    // أكبر مصروف الشهر ده
+    const top=exps.filter(e=>idx(e)===cur).reduce((a,e)=>!a||e.amount>a.amount?e:a,null);
+    document.getElementById('cgtTopExp').innerText=top?'-'+fmt(top.amount)+' USDT':'0 USDT';
+    document.getElementById('cgtTopExpInfo').innerText=top?top.date+(top.note?'\n'+top.note:''):'لسه مفيش مصروفات';
 }
 function computeMonthlyGains(allData,capitals){
     const months={},order=[];
