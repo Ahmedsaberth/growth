@@ -243,9 +243,6 @@ button:hover::after{opacity:1;}
 .qirsh-grid b{display:block;margin-top:3px;font-size:17px;color:#fff;}
 .qirsh-grid b.up{color:#FFD278;}
 .qirsh-grid b.down{color:var(--green);}
-.tool-copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
-.tool-copy-row .tool-out{margin-top:0;min-width:0;}
-.tool-copy{flex:none;padding:9px 12px;font-size:12.5px;letter-spacing:0;border-radius:10px;white-space:nowrap;}
 .month-margins section div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:4px;border-radius:6px;font-size:13px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.08);}
 .month-margins section span{color:rgba(170,215,245,0.8);}
 .month-margins b{color:var(--green);}
@@ -1548,11 +1545,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 </div>
                 <div id="toolQirshOut"></div>
             </div>
-            <div class="tool-item">
-                <label for="toolHave">معاك كام USDT؟</label>
-                <input type="number" inputmode="decimal" id="toolHave" step="any" min="0" oninput="renderDealTools()">
-                <div class="tool-copy-row"><div class="tool-out" id="toolHaveOut"></div><button type="button" class="tool-copy" id="toolHaveCopy" onclick="copyRemaining()">📋 نسخ الباقي</button></div>
-            </div>
         </div>
         <div class="sheikh-card" id="sheikhCard">
             <div class="sheikh-card-head">
@@ -2324,7 +2316,7 @@ function sendDealMessage(){
     if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
 }
 
-/* ══ حسابات الصفقة: أبلّغ بكام، تغيّر الدولار، والـ USDT الناقص ══ */
+/* ══ حسابات الصفقة: أبلّغ بكام، تغيّر الدولار ══ */
 function toggleDealTools(){
     const open=document.getElementById('toolsBox').classList.toggle('open');
     document.getElementById('toolsBtn').setAttribute('aria-expanded',open);
@@ -2382,29 +2374,8 @@ function renderDealTools(){
     }
     el('toolQirshOut').innerHTML=out;
 
-    // الـ USDT الناقص
-    const have=v('toolHave'),need=d.usd>0&&d.amount?Math.trunc((d.amount*1000/d.usd+0.01)*100)/100:NaN; // نفس معادلة خانة USDT فوق
-    if(!(d.usd>0)||!d.amount||!isFinite(need))out='اكتب سعر الدولار والمبلغ فوق الأول';
-    else if(!(have>=0))out='الصفقة محتاجة <b>'+n(need)+'</b> USDT';
-    else if(have<need)out='ناقصك <b>'+n(need-have)+'</b> USDT، يعني حوالي <b>'+n((need-have)*d.usd,0)+'</b> جنيه';
-    else out='يكفّي الصفقة، ويفضل معاك <b class="g">'+n(have-need)+'</b> USDT';
-    el('toolHaveOut').innerHTML=out;
-    // الباقي = الناقص لو الـ USDT مش مكفّي (أو كل المطلوب لو الخانة فاضية)، أو اللي هيفضل معاك لو مكفّي
-    const rest=isFinite(need)?Math.abs(need-(have>=0?have:0)):0;
-    const cp=el('toolHaveCopy');
-    cp.dataset.value=rest>=0.005?rest.toFixed(2):'';
-    cp.style.display=cp.dataset.value?'':'none';
 }
-function copyRemaining(){
-    const b=document.getElementById('toolHaveCopy'),val=b.dataset.value;
-    if(!val)return;
-    const done=()=>{
-        b.textContent='✅ اتنسخ';
-        clearTimeout(b._timer);b._timer=setTimeout(()=>{b.textContent='📋 نسخ الباقي';},1600);
-    };
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(val).then(done).catch(()=>{fallbackCopy(val);done();});
-    else{fallbackCopy(val);done();}
-}
+
 /* Quick Presets */
 function setPreset(val){
     document.getElementById('totalAmount').value=val;
