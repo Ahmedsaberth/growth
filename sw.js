@@ -1,4 +1,4 @@
-const CACHE_NAME = 'binance-ledger-pro-pwa-v3.3';
+const CACHE_NAME = 'binance-ledger-pro-pwa-v3.4';
 const STATIC_ASSETS = [
   './',
   './index.html',
