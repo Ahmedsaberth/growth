@@ -215,9 +215,12 @@ button:hover::after{opacity:1;}
 }
 /* مربع النتيجة: أعرض من باقي الخانات لحد قرب حواف الكارت */
 #quickResult{margin-left:-18px;margin-right:-18px;padding:20px 16px;font-size:14px;line-height:1.7;}
-/* حسابات الصفقة */
-.tools-box{display:none;margin:12px -18px 0;padding:4px 16px 16px;border-radius:8px;border:1px dashed rgba(0,194,255,0.25);background:rgba(0,194,255,0.03);}
-.tools-box.open{display:block;}
+/* تأثير حركة الدولار */
+.tools-box{margin:14px -18px 0;padding:4px 16px 16px;border-radius:8px;border:1px dashed rgba(0,194,255,0.25);background:rgba(0,194,255,0.03);}
+.tools-title{padding:12px 0 0;text-align:center;font-size:15px;font-weight:700;color:var(--cyan);}
+.quote-box{margin:10px 0 14px;}
+.quote-title{margin-bottom:8px;font-size:13px;color:rgba(170,215,245,0.9);}
+#quickResult.quotes-only .needs-sell{display:none;}
 .tool-item{padding:14px 0 12px;border-bottom:1px dashed rgba(0,194,255,0.15);}
 .tool-item:last-child{border-bottom:0;padding-bottom:0;}
 .tool-item label{letter-spacing:0;font-size:13px;color:rgba(170,215,245,0.9);}
@@ -1511,13 +1514,12 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         </div>
         <div id="quickResult" class="results-box" style="display:none;">
             <div>السعر الأساسي: <span id="basePriceLabel" style="color:#00C2FF;text-shadow:0 0 6px rgba(0,194,255,0.4);"></span></div>
-            <div id="targetPrices" style="margin-top:8px;padding:8px 10px;border:1px dashed rgba(0,194,255,0.25);background:rgba(0,194,255,0.03);border-radius:8px;font-size:14px;line-height:1.9;">
-                <div>سعر بمكسب 60 فلس: <span id="target60Label" style="color:#00C2FF;text-shadow:0 0 6px rgba(0,194,255,0.4);"></span> <span id="target60Net" style="color:#00FFB2;font-size:12px;"></span></div>
-                <div>سعر بمكسب 70 فلس: <span id="target70Label" style="color:#00C2FF;text-shadow:0 0 6px rgba(0,194,255,0.4);"></span> <span id="target70Net" style="color:#00FFB2;font-size:12px;"></span></div>
-                <div>سعر بمكسب 100 فلس: <span id="target100Label" style="color:#00C2FF;text-shadow:0 0 6px rgba(0,194,255,0.4);"></span> <span id="target100Net" style="color:#00FFB2;font-size:12px;"></span></div>
+            <div class="quote-box">
+                <div class="quote-title">أبلّغ بكام؟ (المكسب في الألف)</div>
+                <div class="quote-list" id="quoteList"></div>
             </div>
-            <div style="margin-top:10px;">صافي ربح الوحدة: <span id="netProfitLabel" class="profit-pos"></span></div>
-            <div style="margin-top:10px;border-top:1px dashed rgba(0,194,255,0.15);padding-top:10px;">
+            <div class="needs-sell" style="margin-top:10px;">صافي ربح الوحدة: <span id="netProfitLabel" class="profit-pos"></span></div>
+            <div class="needs-sell" style="margin-top:10px;border-top:1px dashed rgba(0,194,255,0.15);padding-top:10px;">
                 صافي الربح الكلي بالدينار:
                 <span id="netTotalLabel" style="font-weight:bold;font-size:17px;"></span>
                 <div style="margin-top:10px;">صافي الربح الكلي بالجنيه:
@@ -1525,17 +1527,13 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <div style="margin-top:10px;">صافي الربح الكلي بالـ <bdi>USDT</bdi>:&rlm;
                 <span id="netTotalUsdtLabel" style="font-weight:bold;font-size:17px;"></span></div>
             </div>
-            <div class="deal-msg">
+            <div class="deal-msg needs-sell">
                 <div class="deal-msg-text" id="dealMsgText"></div>
                 <button type="button" class="btn-export" id="dealMsgBtn" onclick="sendDealMessage()">📲 إرسال على واتساب</button>
             </div>
         </div>
-        <button type="button" class="btn-export" id="toolsBtn" aria-expanded="false" onclick="toggleDealTools()">🧮 حسابات الصفقة</button>
         <div class="tools-box" id="toolsBox">
-            <div class="tool-item">
-                <label>أبلّغ بكام؟ (المكسب في الألف)</label>
-                <div class="quote-list" id="quoteList"></div>
-            </div>
+            <div class="tools-title">💵 تأثير حركة الدولار</div>
             <div class="tool-item">
                 <label for="toolQirsh">الدولار اتغيّر كام قرش؟</label>
                 <div class="qirsh-row">
@@ -2238,6 +2236,7 @@ function saveInputs(){
     lsSet('amount',document.getElementById('totalAmount').value);
     renderDealMessage();
     renderDealTools();
+    refreshQuickResult();
     markLocalModified(false);
 }
 function loadInputs(){
@@ -2247,6 +2246,7 @@ function loadInputs(){
     document.getElementById('totalAmount').value=lsGet('amount')||'';
     syncPreset();
     updateUsdtConvert();
+    renderDealTools();
 }
 
 /* ── USDT conversion (additive feature) ── */
@@ -2316,12 +2316,7 @@ function sendDealMessage(){
     if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
 }
 
-/* ══ حسابات الصفقة: أبلّغ بكام، تغيّر الدولار ══ */
-function toggleDealTools(){
-    const open=document.getElementById('toolsBox').classList.toggle('open');
-    document.getElementById('toolsBtn').setAttribute('aria-expanded',open);
-    renderDealTools();
-}
+/* ══ أبلّغ بكام، وتأثير حركة الدولار ══ */
 function dealNumbers(){
     const v=id=>parseFloat(document.getElementById(id).value);
     const usd=v('usdPrice'),dinar=v('dinarPrice'),sell=v('sellKwd'),amount=v('totalAmount');
@@ -2341,7 +2336,6 @@ function applyQuote(fils){
     const d=dealNumbers();if(d.base===null)return;
     document.getElementById('sellKwd').value=quotePrice(d.base,fils).toFixed(3);
     saveInputs();checkLoss();
-    if(document.getElementById('quickResult').style.display!=='none')calculateProfit();
     if(typeof showCloudToast==='function')showCloudToast('سعر البيع بقى '+quotePrice(d.base,fils).toFixed(3));
 }
 function renderDealTools(){
@@ -2398,26 +2392,30 @@ function checkLoss(){
     w.style.display=(usd&&dinar&&sell&&sell<(1000/usd)*dinar)?'block':'none';
 }
 
-function calculateProfit(){
+/* لو مربع النتيجة مفتوح، يتحدث مع أي تغيير في الأسعار أو المبلغ */
+function refreshQuickResult(){
+    const b=document.getElementById('quickResult');
+    if(!b||b.style.display==='none')return;
+    const d=dealNumbers();
+    if(d.base===null)b.style.display='none';else calculateProfit();
+}
+function calculateProfit(strict){
     const usd=parseFloat(document.getElementById('usdPrice').value);
     const dinar=parseFloat(document.getElementById('dinarPrice').value);
     const sell=parseFloat(document.getElementById('sellKwd').value);
     const amount=parseFloat(document.getElementById('totalAmount').value)||0;
+    const box=document.getElementById('quickResult');
+    if(usd>0&&dinar>0&&!sell&&!strict){ // من غير سعر بيع: نعرض السعر الأساسي والمقترحات بس
+        document.getElementById('basePriceLabel').innerText=((1000/usd)*dinar).toFixed(6);
+        box.classList.add('quotes-only');box.style.display='block';
+        renderDealTools();
+        return null;
+    }
     if(!usd||!dinar||!sell){showAppAlert("اكمل البيانات أولاً");return null;}
+    box.classList.remove('quotes-only');
     const base=(1000/usd)*dinar,net=sell-base;
     const netTotal=parseFloat((net*amount).toFixed(4));
     document.getElementById('basePriceLabel').innerText=base.toFixed(6);
-    // أسعار مقترحة: السعر الأساسي + 60 / 70 / 100 فلس
-    [60,70,100].forEach(fils=>{
-        const lbl=document.getElementById('target'+fils+'Label');
-        if(lbl)lbl.innerText=(base+fils/1000).toFixed(6);
-        // صافي الربح الكلي لهذا السعر = (السعر المقترح − السعر الأساسي) × المبلغ
-        const netLbl=document.getElementById('target'+fils+'Net');
-        if(netLbl){
-            const t=parseFloat(((fils/1000)*amount).toFixed(4));
-            netLbl.innerText=amount>0?'(الربح: +'+t.toLocaleString('en-US',{maximumFractionDigits:4})+' KWD)':'(أدخل المبلغ)';
-        }
-    });
     document.getElementById('netProfitLabel').innerText=net.toFixed(6);
     const el=document.getElementById('netTotalLabel');
     if(el){el.innerText=(netTotal>=0?'+':'')+netTotal.toLocaleString('en-US',{maximumFractionDigits:4})+' KWD';el.style.color=netTotal>=0?'#00FFB2':'#FF3A6E';el.style.textShadow=netTotal>=0?'0 0 8px rgba(0,255,178,0.5)':'0 0 8px rgba(255,58,110,0.5)';}
@@ -2481,7 +2479,7 @@ function checkSheikhMilestones(before,after){
 }
 
 async function saveToHistory(){
-    const calc=calculateProfit();if(!calc)return;
+    const calc=calculateProfit(true);if(!calc)return;
     const usd=parseFloat(document.getElementById('usdPrice').value);
     const dinar=parseFloat(document.getElementById('dinarPrice').value);
     const sell=parseFloat(document.getElementById('sellKwd').value);
