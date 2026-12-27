@@ -2757,13 +2757,16 @@ function confirmEdit(){
     const na=parseFloat(document.getElementById('editAmount').value);
     const ns=document.getElementById('editSellPrice').value;
     const np=parseFloat(document.getElementById('editTotalProfit').value);
-    const nd=document.getElementById('editDateKey').value.trim();
-    const nt=to24h(document.getElementById('editTime').value.trim());
+    let nd=document.getElementById('editDateKey').value.trim();
+    let nt=to24h(document.getElementById('editTime').value.trim());
     const nn=document.getElementById('editNote').value.trim();
     if(isNaN(na)||!ns||isNaN(np)||!nd||!nt){showAppAlert("اكمل جميع الحقول");return;}
     let h=safeJSON(lsGet('tradeHistory'), []);
     const sheikhBefore=sheikhTotal(h);
     const targetTx=h[editingIndex];
+    const dt=checkEditedDateTime(nd,nt,targetTx.dateKey);
+    if(!dt)return;
+    nd=dt.d;nt=dt.t;
     Object.assign(targetTx,{amount:na,sellPrice:ns,totalProfit:np,dateKey:nd,time:nt,note:nn});
     const isSheikh=document.getElementById('editSheikh').checked;
     if(isSheikh)targetTx.sheikhAhmed=true;else delete targetTx.sheikhAhmed;
@@ -2847,6 +2850,39 @@ function parseDatetime(e){
     return p1ParseDT(String(e.date||''), String(e.time||'00:00'));
 }
 
+/* تاريخ ووقت سليمين أو null. يقبل / و - و . والأرقام العربية و yyyy-mm-dd، ويرجّع DD/MM/YYYY */
+function normDate(v){
+    const t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u200e\u200f\s]/g,'');
+    let m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/),d,mo,y;
+    if(m){d=+m[1];mo=+m[2];y=+m[3];}
+    else if((m=t.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/))){y=+m[1];mo=+m[2];d=+m[3];}
+    else return null;
+    const x=new Date(y,mo-1,d);
+    if(y<2000||x.getFullYear()!==y||x.getMonth()!==mo-1||x.getDate()!==d)return null;
+    return String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+y;
+}
+function normTime(v){
+    const t=to24h(String(v||'').trim()),m=String(t).match(/^(\d{2}):(\d{2})$/);
+    return m&&+m[1]<24&&+m[2]<60?t:null;
+}
+/* يراجع التاريخ والوقت قبل حفظ التعديل، ويرجّع null لو فيه غلط بعد ما ينبّه */
+function checkEditedDateTime(date,time,oldDate){
+    const d=normDate(date),t=normTime(time);
+    if(!d){showAppAlert('التاريخ مش مظبوط. اكتبه يوم/شهر/سنة، زي 10/12/2026');return null;}
+    if(!t){showAppAlert('الوقت مش مظبوط. اكتبه زي 2:30 PM');return null;}
+    if(d!==normDate(oldDate)&&p1ParseDT(d,'00:00')>Date.now()){showAppAlert('التاريخ ده لسه ما جاش. راجع اليوم والشهر والسنة.');return null;}
+    return{d,t};
+}
+/* لو إدخال "ربح تلقائي" اتعدّل أو اتحذف من رأس المال، معاملته في السجل تتحدث معاه */
+function syncLinkedTrade(entry,usdt){
+    const h=safeJSON(lsGet('tradeHistory'), []);
+    const t=h.find(t=>(entry.sourceTxId&&t.id&&String(t.id)===String(entry.sourceTxId))||(t.capitalEntryId&&t.capitalEntryId===entry.id));
+    if(!t)return;
+    if(usdt===null){t.addedToCapital=false;delete t.capitalUsdtAdded;delete t.capitalEntryId;}
+    else t.capitalUsdtAdded=usdt;
+    lsSet('tradeHistory',JSON.stringify(h));
+}
+
 /* 
  * Capital calculation logic:
  *   deposit  → يُعيّن رأس المال مباشرةً (آخر قيمة مُدخلة هي رأس المال الجديد)
@@ -2904,7 +2940,15 @@ async function cgtAdd(type){
     cgtRender();
 }
 
-async function cgtDelete(id){if(!(await showAppConfirm('حذف هذا الإدخال؟')))return;cgtSaveData(cgtGetData().filter(e=>e.id!==id));cgtRender();}
+async function cgtDelete(id){
+    if(!(await showAppConfirm('حذف هذا الإدخال؟')))return;
+    const gone=cgtGetData().find(e=>e.id===id);
+    const linked=gone&&gone.type==='profit';
+    if(linked)syncLinkedTrade(gone,null);
+    cgtSaveData(cgtGetData().filter(e=>e.id!==id));
+    if(linked)displayHistory();
+    cgtRender();
+}
 
 function cgtOpenEdit(id){
     const e=cgtGetData().find(e=>e.id===id);if(!e)return;
@@ -2925,9 +2969,19 @@ function cgtConfirmEdit(){
     if(isNaN(na)||na<=0||!nd||!ntime){showAppAlert('اكمل جميع الحقول');return;}
     const data=cgtGetData();
     const idx=data.findIndex(e=>e.id===cgtEditingId);
-    if(idx!==-1){Object.assign(data[idx],{type:nt,amount:na,date:nd,time:ntime,note:nn});}
+    if(idx===-1){cgtCloseModal();return;}
+    const dt=checkEditedDateTime(nd,ntime,data[idx].date);
+    if(!dt)return;
+    const wasProfit=data[idx].type==='profit';
+    Object.assign(data[idx],{type:nt,amount:na,date:dt.d,time:dt.t,note:nn});
+    if(wasProfit){
+        if(nt==='profit')syncLinkedTrade(data[idx],na);
+        else{syncLinkedTrade(data[idx],null);delete data[idx].sourceTxId;}
+    }
     data.sort((a,b)=>parseDatetime(a)-parseDatetime(b));
-    cgtSaveData(data);cgtCloseModal();cgtRender();
+    cgtSaveData(data);cgtCloseModal();
+    if(wasProfit)displayHistory();
+    cgtRender();
 }
 function cgtCloseModal(){document.getElementById('cgtEditModal').classList.remove('active');cgtEditingId=null;}
 document.getElementById('cgtEditModal').addEventListener('click',function(e){if(e.target===this)cgtCloseModal();});
@@ -2947,11 +3001,28 @@ function cgtExportCSV(){
     let csv='التاريخ,الوقت,المبلغ (USDT),رأس المال الحالي,بالجنيه المصري,النوع,ملاحظة\n';
     data.forEach((e,i)=>{
         const egp=egpRate?(caps[i]*egpRate).toFixed(0):'—';
-        csv+=`"${e.date}","${e.time}","${e.amount}","${caps[i]}","${egp}","${e.type||'deposit'}","${e.note||''}"\n`;
+        csv+=`"${e.date}","${e.time}","${e.amount}","${caps[i]}","${egp}","${e.type||'deposit'}","${String(e.note||'').replace(/"/g,'""')}"\n`;
     });
     dl(csv,'capital_tracker.csv');
 }
 
+/* يقرأ CSV صح حتى لو الملاحظة فيها فاصلة أو سطر جديد أو علامة تنصيص */
+function parseCsvRows(text){
+    const rows=[];let row=[],cell='',q=false;
+    const t=String(text).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    for(let i=0;i<t.length;i++){
+        const c=t[i];
+        if(q){
+            if(c==='"'){if(t[i+1]==='"'){cell+='"';i++;}else q=false;}
+            else cell+=c;
+        }else if(c==='"')q=true;
+        else if(c===','){row.push(cell.trim());cell='';}
+        else if(c==='\n'){row.push(cell.trim());if(row.some(x=>x))rows.push(row);row=[];cell='';}
+        else cell+=c;
+    }
+    row.push(cell.trim());if(row.some(x=>x))rows.push(row);
+    return rows;
+}
 /* CSV Import */
 function cgtImportCSV(){document.getElementById('cgtImportFile').click();}
 function cgtHandleImport(event){
@@ -2959,22 +3030,30 @@ function cgtHandleImport(event){
     const reader=new FileReader();
     reader.onload=function(e){
         try{
-            const lines=e.target.result.split('\n').filter(l=>l.trim());
-            const imported=[];
-            lines.slice(1).forEach(line=>{
-                const cols=line.split(',').map(c=>c.replace(/^"|"$/g,'').trim());
-                if(cols.length>=3){
-                    const amount=parseFloat(cols[2]);
-                    if(!isNaN(amount)&&amount>0){
-                        imported.push({id:Date.now()+Math.random(),date:cols[0]||new Date().toLocaleDateString('en-GB'),time:cols[1]||'00:00',amount,type:cols[5]||'deposit',note:cols[6]||''});
-                    }
-                }
+            const existing=cgtGetData(),imported=[];
+            // نفس الإدخال = نفس التاريخ والوقت والمبلغ والنوع والملاحظة. بنعدّ التكرار عشان إدخالين متشابهين فعلاً ما يضيعوش
+            const keyOf=e=>[normDate(e.date)||e.date,normTime(e.time)||e.time,Number(e.amount),e.type||'deposit',String(e.note||'').trim()].join('|');
+            const have=new Map();
+            existing.forEach(e=>{const k=keyOf(e);have.set(k,(have.get(k)||0)+1);});
+            let dup=0,bad=0;
+            parseCsvRows(e.target.result).slice(1).forEach(cols=>{
+                if(cols.length<3)return;
+                const amount=parseFloat(cols[2]);
+                if(isNaN(amount)||amount<=0)return;
+                const date=cols[0]?normDate(cols[0]):new Date().toLocaleDateString('en-GB');
+                const time=cols[1]?normTime(cols[1]):'00:00';
+                if(!date||!time){bad++;return;}
+                const item={id:Date.now()+Math.random(),date,time,amount,type:['deposit','expense','profit'].includes(cols[5])?cols[5]:'deposit',note:cols[6]||''};
+                const k=keyOf(item),n=have.get(k)||0;
+                if(n>0){have.set(k,n-1);dup++;return;}
+                imported.push(item);
             });
-            if(!imported.length){showAppAlert('لم يتم العثور على بيانات صالحة في الملف');return;}
-            const merged=[...cgtGetData(),...imported];
+            const extra=(dup?`\nاتساب ${dup} إدخال موجودين عندك بالفعل.`:'')+(bad?`\nاتساب ${bad} إدخال تاريخهم أو وقتهم غلط.`:'');
+            if(!imported.length){showAppAlert(dup||bad?'مفيش إدخالات جديدة في الملف.'+extra:'لم يتم العثور على بيانات صالحة في الملف');return;}
+            const merged=[...existing,...imported];
             merged.sort((a,b)=>parseDatetime(a)-parseDatetime(b));
             cgtSaveData(merged);cgtRender();
-            showAppAlert(`✅ تم استيراد ${imported.length} إدخال بنجاح`);
+            showAppAlert(`✅ تم استيراد ${imported.length} إدخال بنجاح`+extra);
         }catch(err){showAppAlert('⚠️ خطأ في قراءة الملف، تأكد من صيغة CSV الصحيحة');}
     };
     reader.readAsText(file,'UTF-8');event.target.value='';
@@ -3065,6 +3144,13 @@ function cgtRender(){
     // 📈 صافي الربح منذ آخر تحديث لرأس المال (دون ازدواجية للأرباح التي أُضيفت بالفعل لرأس المال)
     const trades=safeJSON(lsGet('tradeHistory'), []);
     const lastUpdTs=lastDeposit?parseDatetime(lastDeposit):null;
+    // الوقت المسجل بالدقيقة. لو المعاملة والتحديث في نفس الدقيقة نقارن بلحظة التسجيل الفعلية
+    const isAfterUpdate=t=>{
+        const ts=p1ParseDT(t.dateKey,t.time);
+        if(ts!==lastUpdTs)return ts>lastUpdTs;
+        const sameMin=ms=>ms>0&&Math.floor(ms/60000)*60000===lastUpdTs;
+        return sameMin(t.createdAt)&&sameMin(lastDeposit.id)&&t.createdAt>lastDeposit.id;
+    };
     let profitSinceUpdate;
     if(lastUpdTs===null){
         profitSinceUpdate=trades
@@ -3072,7 +3158,7 @@ function cgtRender(){
             .reduce((s,t)=>s+(t.totalProfit||0),0);
     }else{
         profitSinceUpdate=trades
-            .filter(t=>p1ParseDT(t.dateKey,t.time)>lastUpdTs && !t.addedToCapital && !t.sheikhAhmed)
+            .filter(t=>isAfterUpdate(t) && !t.addedToCapital && !t.sheikhAhmed)
             .reduce((s,t)=>s+(t.totalProfit||0),0);
     }
     const psEl=document.getElementById('cgtProfitSinceUpdate');
