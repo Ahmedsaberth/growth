@@ -231,6 +231,15 @@ button:hover::after{opacity:1;}
 .quote-list span{text-align:start;font-weight:400;color:rgba(190,225,250,0.85);}
 .quote-list b{text-align:center;font-size:17px;color:#fff;}
 .quote-list i{text-align:end;font-style:normal;font-weight:700;color:var(--green);}
+.qirsh-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;}
+.qirsh-row input{min-width:0;}
+.qirsh-row button{padding:0 13px;font-size:13px;letter-spacing:0;border-radius:10px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.18);color:rgba(190,225,250,0.75);white-space:nowrap;}
+.qirsh-row button.on{border-color:var(--cyan);color:#fff;background:linear-gradient(135deg,rgba(0,194,255,0.22),rgba(123,97,255,0.14));}
+.qirsh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.qirsh-grid div{padding:10px 8px;border-radius:10px;text-align:center;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.12);font-size:12.5px;color:rgba(190,225,250,0.8);}
+.qirsh-grid b{display:block;margin-top:3px;font-size:17px;color:#fff;}
+.qirsh-grid b.up{color:#FFD278;}
+.qirsh-grid b.down{color:var(--green);}
 .tool-copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
 .tool-copy-row .tool-out{margin-top:0;min-width:0;}
 .tool-copy{flex:none;padding:9px 12px;font-size:12.5px;letter-spacing:0;border-radius:10px;white-space:nowrap;}
@@ -1528,9 +1537,13 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <div class="quote-list" id="quoteList"></div>
             </div>
             <div class="tool-item">
-                <label for="toolUsd">لو الدولار بقى كام؟ (ج.م)</label>
-                <input type="number" inputmode="decimal" id="toolUsd" step="any" oninput="renderDealTools()">
-                <div class="tool-out" id="toolUsdOut"></div>
+                <label for="toolQirsh">الدولار اتغيّر كام قرش؟</label>
+                <div class="qirsh-row">
+                    <input type="number" inputmode="decimal" id="toolQirsh" step="any" min="0" placeholder="مثال: 15" oninput="renderDealTools()">
+                    <button type="button" class="on" data-dir="-1" aria-pressed="true" onclick="setQirshDir(-1)">نزل ▼</button>
+                    <button type="button" data-dir="1" aria-pressed="false" onclick="setQirshDir(1)">زاد ▲</button>
+                </div>
+                <div id="toolQirshOut"></div>
             </div>
             <div class="tool-item">
                 <label for="toolHave">معاك كام USDT؟</label>
@@ -2320,6 +2333,12 @@ function dealNumbers(){
     const base=usd>0&&dinar>0?(1000/usd)*dinar:null;
     return{usd,dinar,sell:sell>0?sell:null,amount:amount>0?amount:null,base};
 }
+let qirshDir=-1; // -1 الدولار نزل، 1 زاد
+function setQirshDir(x){
+    qirshDir=x;
+    document.querySelectorAll('.qirsh-row button').forEach(b=>{const on=+b.dataset.dir===x;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    renderDealTools();
+}
 const QUOTE_FILS=[70,80,90,100,120,130,140];
 function quotePrice(base,fils){return Math.ceil((base*1000+fils)-1e-6)/1000;}
 /* يحط السعر في خانة سعر البيع */
@@ -2343,16 +2362,22 @@ function renderDealTools(){
             return `<button type="button" class="${on?'on':''}" onclick="applyQuote(${f})"><span>${f} فلس</span><b>${p.toFixed(3)}</b><i>${d.amount?'+'+n((p-d.base)*d.amount)+' KWD':''}</i></button>`;
         }).join('');
 
-    // تغيّر الدولار
-    const nu=v('toolUsd');
-    if(d.base===null)out='اكتب سعر الدولار وسعر شراء الدينار فوق الأول';
-    else if(!(nu>0)||nu===d.usd)out=d.usd>0.1?'كل 10 قروش ينزلها الدولار، تكلفة الألف تزيد حوالي <b>'+n(((1000/(d.usd-0.1))*d.dinar-d.base)*1000,1)+'</b> فلس':'';
+    // تغيّر الدولار بالقروش: نزل = التكلفة تزيد، زاد = التكلفة تقل
+    const q=v('toolQirsh'),nu=d.usd+qirshDir*q/100;
+    if(d.base===null)out='<div class="tool-out">اكتب سعر الدولار وسعر شراء الدينار فوق الأول</div>';
+    else if(!(q>0))out='<div class="tool-out">اكتب عدد القروش، والفرق يطلع بالفلس وبالدينار</div>';
+    else if(!(nu>0))out='<div class="tool-out">عدد القروش أكبر من سعر الدولار، راجع الرقم</div>';
     else{
-        const nb=(1000/nu)*d.dinar,df=(nb-d.base)*1000;
-        out='تكلفة الألف '+(df>0?'تزيد':'تقل')+' <b>'+n(Math.abs(df),1)+'</b> فلس وتبقى <b>'+nb.toFixed(4)+'</b>'
-            +(d.sell&&d.sell>=d.base?'<br>عشان تحافظ على نفس مكسبك بيع بـ <b class="g">'+(Math.ceil((nb+d.sell-d.base)*1000-1e-6)/1000).toFixed(3)+'</b>':'');
+        const nb=(1000/nu)*d.dinar,df=nb-d.base,c=df>0?'up':'down',sg=x=>(x>0?'+':'-')+n(Math.abs(x),2);
+        const cell=(t,val,k)=>'<div>'+t+'<b class="'+(k||'')+'"><bdi>'+val+'</bdi></b></div>';
+        out='<div class="qirsh-grid">'
+            +cell('تكلفة الألف','<span dir="ltr">'+(df>0?'+':'-')+n(Math.abs(df)*1000,1)+'</span> فلس',c)
+            +(d.amount?cell('على الصفقة كلها','<span dir="ltr">'+sg(df*d.amount)+'</span> دينار',c):cell('التكلفة الجديدة',nb.toFixed(3)))
+            +cell('الدولار يبقى',n(nu,4))
+            +(d.sell&&d.sell>=d.base?cell('بيع بكام لنفس مكسبك',(Math.ceil((nb+d.sell-d.base)*1000-1e-6)/1000).toFixed(3)):d.amount?cell('التكلفة الجديدة',nb.toFixed(3)):'')
+            +'</div>';
     }
-    el('toolUsdOut').innerHTML=out;
+    el('toolQirshOut').innerHTML=out;
 
     // الـ USDT الناقص
     const have=v('toolHave'),need=d.usd>0&&d.amount?Math.trunc((d.amount*1000/d.usd+0.01)*100)/100:NaN; // نفس معادلة خانة USDT فوق
