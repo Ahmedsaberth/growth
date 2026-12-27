@@ -225,12 +225,15 @@ button:hover::after{opacity:1;}
 .tool-out{margin-top:8px;font-size:13.5px;line-height:1.8;color:rgba(214,226,250,0.8);}
 .tool-out b{color:#fff;font-weight:700;unicode-bidi:isolate;}
 .tool-out b.g{color:var(--green);}
-.quote-list{display:grid;gap:6px;}
-.quote-list button{display:grid;grid-template-columns:1fr 1fr 1.25fr;align-items:center;width:100%;padding:11px 14px;letter-spacing:0;border-radius:10px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.16);font-size:13px;}
+.quote-list{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;}
+.quote-list > *{grid-column:1/-1;}
+.quote-list button{grid-column:span 3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:8px 2px;letter-spacing:0;border-radius:12px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.18);line-height:1.35;}
+.quote-list button:nth-child(n+5){grid-column:span 4;}
 .quote-list button.on{border-color:var(--green);background:rgba(0,255,178,0.08);}
-.quote-list span{text-align:start;font-weight:400;color:rgba(190,225,250,0.85);}
-.quote-list b{text-align:center;font-size:17px;color:#fff;}
-.quote-list i{text-align:end;font-style:normal;font-weight:700;color:var(--green);}
+.quote-list span{font-size:11.5px;font-weight:400;color:rgba(190,225,250,0.85);}
+.quote-list b{font-size:16px;color:#fff;}
+.quote-list i{font-style:normal;font-size:10.5px;letter-spacing:-.2px;font-weight:700;color:var(--green);white-space:nowrap;}
+.quote-list i:empty{display:none;}
 .qirsh-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;}
 .qirsh-row input{min-width:0;}
 .qirsh-row button{padding:0 13px;font-size:13px;letter-spacing:0;border-radius:10px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.18);color:rgba(190,225,250,0.75);white-space:nowrap;}
@@ -2359,7 +2362,7 @@ function renderDealTools(){
         ?'<div class="tool-out" style="margin:0;">اكتب سعر الدولار وسعر شراء الدينار فوق الأول</div>'
         :QUOTE_FILS.map(f=>{
             const p=quotePrice(d.base,f),on=d.sell&&Math.abs(d.sell-p)<1e-9;
-            return `<button type="button" class="${on?'on':''}" onclick="applyQuote(${f})"><span>${f} فلس</span><b>${p.toFixed(3)}</b><i>${d.amount?'+'+n((p-d.base)*d.amount)+' KWD':''}</i></button>`;
+            return `<button type="button" class="${on?'on':''}" onclick="applyQuote(${f})"><span>${f} فلس</span><b>${p.toFixed(3)}</b><i>${d.amount?'+'+n((p-d.base)*d.amount,1)+' KWD':''}</i></button>`;
         }).join('');
 
     // تغيّر الدولار بالقروش: نزل = التكلفة تزيد، زاد = التكلفة تقل
