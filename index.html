@@ -720,15 +720,8 @@ tr:hover td{background:rgba(0,194,255,0.03);}
 
 /* CGT summary cards */
 .cgt-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;}
-.cgt-card.cap-main,.cgt-card.wide{grid-column:1/-1;}
-.cap-main .cgt-card-value{font-size:26px;}
-.cap-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:14px;}
-.cap-sub span{display:inline-flex;align-items:center;gap:6px;}
-.cap-sub b{font-weight:700;unicode-bidi:isolate;}
+@media(min-width:500px){.cgt-summary{grid-template-columns:repeat(3,1fr);}}
 @media(max-width:499px){.cgt-stat-row .cgt-stat-box:last-child{grid-column:1/-1;}}
-.card-sub{margin-top:5px;font-size:12px;color:rgba(214,226,250,0.72);}
-.card-sub.dim{color:rgba(190,225,250,0.6);}
-.exp-card{border-color:rgba(255,58,110,0.22);}
 .ext-box{margin-top:14px;text-align:center;}
 .ext-box summary{display:inline-block;padding:8px 10px;font-size:12px;color:rgba(170,215,245,0.6);cursor:pointer;list-style:none;}
 .ext-box summary::-webkit-details-marker{display:none;}
@@ -1675,29 +1668,32 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
     <!-- Summary cards -->
     <div class="cgt-summary">
-        <div class="cgt-card cap-main">
-            <div class="cgt-card-label">رأس المال الحالي</div>
-            <div class="cgt-card-value c-yellow" id="cgtCurrent">—</div>
-            <div class="cap-sub">
-                <span>🇪🇬 <b class="c-orange" id="cgtCurrentEGP">—</b></span>
-                <span>🇰🇼 <b class="c-green" id="cgtCurrentKWD">—</b></span>
-            </div>
+        <div class="cgt-card"><div class="cgt-card-label">رأس المال الحالي</div><div class="cgt-card-value c-yellow" id="cgtCurrent">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">🇪🇬 بالجنيه المصري</div><div class="cgt-card-value c-orange" id="cgtCurrentEGP">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">🇰🇼 بالدينار الكويتي</div><div class="cgt-card-value c-green" id="cgtCurrentKWD">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">إجمالي النمو</div><div class="cgt-card-value" id="cgtTotalGrowth">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">نسبة النمو الكلية</div><div class="cgt-card-value" id="cgtTotalPct">—</div></div>
+        <div class="cgt-card"><div class="cgt-card-label">عدد الإدخالات</div><div class="cgt-card-value c-blue" id="cgtCount">—</div></div>
+    </div>
+
+    <!-- New: Deposits / Expenses / Net cards -->
+    <div class="cgt-extra-stats" id="cgtExtraStats" style="display:none;">
+        <div class="cgt-extra-card green-card">
+            <div class="ex-lbl">📌 آخر تحديث لرأس المال</div>
+            <div class="ex-val c-green" id="cgtTotalDeposits">—</div>
         </div>
-        <div class="cgt-card">
-            <div class="cgt-card-label">📈 النمو</div>
-            <div class="cgt-card-value" id="cgtTotalGrowth">—</div>
-            <div class="card-sub" id="cgtTotalPct">—</div>
+        <div class="cgt-extra-card red-card">
+            <div class="ex-lbl">❤️ إجمالي المصروفات</div>
+            <div class="ex-val c-red" id="cgtTotalExpenses">—</div>
         </div>
-        <div class="cgt-card exp-card">
-            <div class="cgt-card-label">❤️ المصروفات</div>
-            <div class="cgt-card-value c-red" id="cgtTotalExpenses">—</div>
-            <div class="card-sub" id="cgtSpentPct"></div>
+        <div class="cgt-extra-card blue-card">
+            <div class="ex-lbl">📊 صافي نمو رأس المال</div>
+            <div class="ex-val" id="cgtNetGrowth">—</div>
         </div>
-        <div class="cgt-card wide" id="cgtExtraStats" style="display:none;">
-            <div class="cgt-card-label">📈 الربح منذ آخر تحديث</div>
-            <div class="cgt-card-value c-green" id="cgtProfitSinceUpdate">—</div>
-            <div class="card-sub" id="cgtProfitSinceUpdateUsdt">—</div>
-            <div class="card-sub dim" id="cgtLastUpdate"></div>
+        <div class="cgt-extra-card green-card">
+            <div class="ex-lbl">📈 صافي الربح منذ آخر تحديث</div>
+            <div class="ex-val c-green" id="cgtProfitSinceUpdate">—</div>
+            <div class="ex-subval-usdt" id="cgtProfitSinceUpdateUsdt">—</div>
         </div>
     </div>
 
@@ -1765,7 +1761,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
     <div class="cgt-table-box">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid rgba(0,194,255,0.1);flex-wrap:wrap;gap:8px;">
-            <h3 style="margin:0;">📋 سجل الإدخالات <span id="cgtCount" style="font-size:.8em;opacity:.7;"></span></h3>
+            <h3 style="margin:0;">📋 سجل الإدخالات</h3>
             <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-family:'Share Tech Mono',monospace;">
                 <span style="color:rgba(0,194,255,0.5);">سعر الدولار:</span>
                 <span id="egpRateDisplay" style="color:#00C2FF;font-weight:bold;text-shadow:0 0 6px rgba(0,194,255,0.5);">جاري التحديث...</span>
@@ -3111,18 +3107,17 @@ function cgtRender(){
 
     if(!allData.length){
         ['cgtCurrent','cgtCurrentEGP','cgtCurrentKWD','cgtTotalGrowth','cgtTotalPct'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerText='—';});
-        document.getElementById('cgtCount').innerText='(0)';
-        document.getElementById('cgtTotalExpenses').innerText='—';document.getElementById('cgtSpentPct').innerText='';document.getElementById('cgtLastUpdate').innerText='';
+        document.getElementById('cgtCount').innerText='0';
         // لا يوجد أي تحديث لرأس المال → اعرض إجمالي الأرباح بالكامل
         const trades0=safeJSON(lsGet('tradeHistory'), []);
         const totalProfit0=trades0.filter(t=>!t.sheikhAhmed).reduce((s,t)=>s+(t.totalProfit||0),0);
         const ps0=document.getElementById('cgtProfitSinceUpdate');
         if(ps0){
             ps0.innerText=(totalProfit0>=0?'+':'')+totalProfit0.toLocaleString('en-US',{maximumFractionDigits:2})+' KWD';
-            ps0.className='cgt-card-value '+(totalProfit0>=0?'c-green':'c-red');
+            ps0.className='ex-val '+(totalProfit0>=0?'c-green':'c-red');
         }
         if(statRow)statRow.style.display='none';
-        if(extraStats)extraStats.style.display=trades0.length?'':'none';
+        if(extraStats)extraStats.style.display=trades0.length?'grid':'none';
         if(cgtChart){cgtChart.destroy();cgtChart=null;}
         updateZakatCalculator(0);
         renderMonthlyGainsReport([],[]);
@@ -3149,7 +3144,7 @@ function cgtRender(){
 
     // Update summary cards
     document.getElementById('cgtCurrent').innerText=fmt(currentCapital)+' USDT';
-    document.getElementById('cgtCount').innerText='('+allData.length+')';
+    document.getElementById('cgtCount').innerText=allData.length;
     document.getElementById('cgtCurrentEGP').innerText=egpRate?fmtEGP(currentCapital*egpRate)+' ج.م':'—';
     const kwdRate=getDinarRate(); // نفس سعر الدينار المستخدم في باقي التطبيق
     document.getElementById('cgtCurrentKWD').innerText=kwdRate?(currentCapital*kwdRate).toLocaleString('en-US',{maximumFractionDigits:2})+' KWD':'—';
@@ -3158,21 +3153,14 @@ function cgtRender(){
     gEl.className='cgt-card-value '+(totalGrowth>=0?'c-green':'c-red');
     const pEl=document.getElementById('cgtTotalPct');
     pEl.innerText=(totalPct>=0?'+':'')+totalPct.toFixed(2)+'%';
-    pEl.className='card-sub';
-    if(externalIn>0)pEl.innerText+='\nمن غير '+fmt(externalIn)+' من برّه';
+    pEl.className='cgt-card-value '+(totalPct>=0?'c-green':'c-red');
 
     // Extra stats
+    document.getElementById('cgtTotalDeposits').innerText=fmt(lastDepositVal)+' USDT';
     document.getElementById('cgtTotalExpenses').innerText='-'+fmt(totalExpenses)+' USDT';
-    // المصروفات كنسبة من المكسب (المكسب = النمو + اللي اتصرف)
-    const earned=totalGrowth+totalExpenses;
-    document.getElementById('cgtSpentPct').innerText=totalExpenses>0&&earned>0?(totalExpenses/earned*100).toLocaleString('en-US',{maximumFractionDigits:0})+'% من مكسبك':'';
-    // آخر تحديث من كام يوم
-    const luEl=document.getElementById('cgtLastUpdate');
-    if(lastDeposit&&parseDatetime(lastDeposit)>0){
-        const day=x=>{const d=new Date(x);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);};
-        const ago=day(Date.now())-day(parseDatetime(lastDeposit));
-        luEl.innerText='آخر تحديث: '+(ago<=0?'النهارده':ago===1?'امبارح':ago===2?'من يومين':'من '+ago+(ago<=10?' أيام':' يوم'))+' ('+fmt(lastDepositVal)+' USDT)';
-    }else luEl.innerText='';
+    const nEl=document.getElementById('cgtNetGrowth');
+    nEl.innerText=(totalGrowth>=0?'+':'')+fmt(totalGrowth)+' USDT';
+    nEl.className='ex-val '+(totalGrowth>=0?'c-green':'c-red');
 
     // 📈 صافي الربح منذ آخر تحديث لرأس المال (دون ازدواجية للأرباح التي أُضيفت بالفعل لرأس المال)
     const trades=safeJSON(lsGet('tradeHistory'), []);
@@ -3197,15 +3185,15 @@ function cgtRender(){
     const psEl=document.getElementById('cgtProfitSinceUpdate');
     if(psEl){
         psEl.innerText=(profitSinceUpdate>=0?'+':'')+profitSinceUpdate.toLocaleString('en-US',{maximumFractionDigits:2})+' KWD';
-        psEl.className='cgt-card-value '+(profitSinceUpdate>=0?'c-green':'c-red');
+        psEl.className='ex-val '+(profitSinceUpdate>=0?'c-green':'c-red');
     }
     const psUsdtEl=document.getElementById('cgtProfitSinceUpdateUsdt');
     if(psUsdtEl){
         const usdtVal=profitSinceUpdate/getDinarRate();
         psUsdtEl.innerText='≈ '+(profitSinceUpdate>=0?'+':'')+usdtVal.toLocaleString('en-US',{maximumFractionDigits:0})+' USDT';
-        psUsdtEl.className='card-sub '+(profitSinceUpdate>=0?'c-green':'c-red');
+        psUsdtEl.className='ex-subval-usdt '+(profitSinceUpdate>=0?'c-green':'c-red');
     }
-    if(extraStats)extraStats.style.display='';
+    if(extraStats)extraStats.style.display='grid';
 
     // Min / max on running capitals
     let maxCap=capitals[0],maxI=0,minCap=capitals[0],minI=0;
