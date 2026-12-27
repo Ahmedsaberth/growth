@@ -3339,18 +3339,22 @@ function mgMonthOf(dateStr){
     return {key:y+'-'+String(m).padStart(2,'0'),year:y,month:m};
 }
 // مربعات المصروفات: المتوسط الشهري، المقارنة بالشهر اللي فات، رأس المال يكفي كام شهر، أكبر مصروف الشهر ده
+// حسابات المصروفات بتبدأ من ديسمبر 2026، والشهور اللي قبله مستثناة
+const EXP_START=2026*12+11;
 function renderExpenseCards(allData,currentCapital){
     const now=new Date(),cur=now.getFullYear()*12+now.getMonth(),today=now.getDate();
     const idx=e=>{const m=mgMonthOf(e.date);return m?m.year*12+m.month-1:null;};
-    const exps=allData.filter(e=>e.type==='expense'&&idx(e)!==null);
+    const exps=allData.filter(e=>e.type==='expense'&&idx(e)!==null&&idx(e)>=EXP_START);
     const sum=l=>l.reduce((s,e)=>s+e.amount,0);
     const show=(id,txt,cls)=>{const el=document.getElementById(id);el.innerText=txt;if(cls!==undefined)el.className='cgt-card-value '+cls;};
 
     // المتوسط: آخر 3 شهور كاملة (أو الموجود منها لو السجل أحدث من كده)
     const known=allData.map(idx).filter(x=>x!==null);
-    const months=Math.min(3,known.length?cur-Math.min(...known):0);
-    const avg=months>0?sum(exps.filter(e=>idx(e)<cur&&idx(e)>=cur-months))/months:0;
-    show('cgtAvgExp',months>0?fmt(Math.round(avg))+' USDT':'—');
+    const firstM=Math.max(EXP_START,known.length?Math.min(...known):cur);
+    const months=Math.min(3,Math.max(0,cur-firstM));
+    // أول شهر في الحساب لسه ما كملش: المتوسط هو اللي اتصرف فيه لحد دلوقتي
+    const avg=months>0?sum(exps.filter(e=>idx(e)<cur&&idx(e)>=cur-months))/months:sum(exps.filter(e=>idx(e)===cur));
+    show('cgtAvgExp',months>0||avg>0?fmt(Math.round(avg))+' USDT':'—');
 
     // رأس المال يكفي كام شهر بنفس معدل الصرف
     const n=avg>0&&currentCapital>0?Math.floor(currentCapital/avg+1e-9):null;
@@ -3361,22 +3365,23 @@ function renderExpenseCards(allData,currentCapital){
     const dayOf=e=>new Date(parseDatetime(e)).getDate();
     const thisM=sum(exps.filter(e=>idx(e)===cur));
     const prevM=sum(exps.filter(e=>idx(e)===cur-1&&(lastDay||dayOf(e)<=today)));
-    document.getElementById('cgtExpVsLastLbl').innerText='مصروفك عن '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][(cur-1)%12];
+    const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],hasPrev=cur-1>=EXP_START;
+    document.getElementById('cgtExpVsLastLbl').innerText=hasPrev?'مصروفك عن '+MN[(cur-1)%12]:'مصروفك عن اللي فات';
     const pct=prevM>0?Math.round((thisM-prevM)/prevM*100):null;
-    show('cgtExpVsLast',pct===null?'—':pct===0?'زي بعض':(pct<0?'أقل ':'أكتر ')+Math.abs(pct).toLocaleString('en-US')+'%',pct===null||pct===0?'c-blue':pct<0?'c-green':'c-red');
+    show('cgtExpVsLast',!hasPrev?'من أول '+MN[(cur+1)%12]:pct===null?'—':pct===0?'زي بعض':(pct<0?'أقل ':'أكتر ')+Math.abs(pct).toLocaleString('en-US')+'%',pct===null||pct===0?'c-blue':pct<0?'c-green':'c-red');
 
     // تقدر تصرف كام لحد آخر الشهر = المتوسط الشهري − مصروفات الشهر، مقسومة على الأيام الباقية (النهارده منها)
     const csEl=document.getElementById('cgtCanSpend'),cdEl=document.getElementById('cgtCanSpendDay');
     const daysLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-today+1;
     const daysTxt=daysLeft===1?'النهارده آخر يوم':daysLeft===2?'فاضل يومين':'فاضل '+daysLeft+(daysLeft<=10?' أيام':' يوم');
-    if(avg>0){
+    if(avg>0&&months>0){
         const left=parseFloat((Math.round(avg)-thisM).toFixed(3)),ok=left>0;
         csEl.innerText=ok?fmt(left)+' USDT':left===0?'0 USDT':'عدّيت المتوسط بـ '+fmt(-left)+' USDT';
         cdEl.innerText=ok&&daysLeft>1?'≈ '+(left/daysLeft).toLocaleString('en-US',{maximumFractionDigits:left/daysLeft<10?1:0})+' USDT في اليوم · '+daysTxt:daysTxt;
         csEl.className='ex-val '+(ok?'c-green':'c-red');cdEl.className='ex-subval-usdt '+(ok?'c-green':'c-red');
     }else{
-        csEl.innerText='—';csEl.className='ex-val c-blue';
-        cdEl.innerText='هيظهر لما يبقى فيه مصروفات في شهر سابق';cdEl.className='ex-subval-usdt c-blue';
+        csEl.innerText=months>0?'—':'من أول '+MN[(cur+1)%12];csEl.className='ex-val c-blue';
+        cdEl.innerText=months>0?'هيظهر لما يبقى فيه مصروفات في شهر سابق':'بعد ما '+MN[cur%12]+' يكمل';cdEl.className='ex-subval-usdt c-blue';
     }
 
     // أكبر مصروف الشهر ده
