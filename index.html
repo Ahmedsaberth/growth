@@ -225,6 +225,12 @@ button:hover::after{opacity:1;}
 .tool-out{margin-top:8px;font-size:13.5px;line-height:1.8;color:rgba(214,226,250,0.8);}
 .tool-out b{color:#fff;font-weight:700;unicode-bidi:isolate;}
 .tool-out b.g{color:var(--green);}
+.quote-list{display:grid;gap:6px;}
+.quote-list button{display:grid;grid-template-columns:1fr 1fr 1.25fr;align-items:center;width:100%;padding:11px 14px;letter-spacing:0;border-radius:10px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.16);font-size:13px;}
+.quote-list button.on{border-color:var(--green);background:rgba(0,255,178,0.08);}
+.quote-list span{text-align:start;font-weight:400;color:rgba(190,225,250,0.85);}
+.quote-list b{text-align:center;font-size:17px;color:#fff;}
+.quote-list i{text-align:end;font-style:normal;font-weight:700;color:var(--green);}
 .tool-copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
 .tool-copy-row .tool-out{margin-top:0;min-width:0;}
 .tool-copy{flex:none;padding:9px 12px;font-size:12.5px;letter-spacing:0;border-radius:10px;white-space:nowrap;}
@@ -1518,6 +1524,10 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <button type="button" class="btn-export" id="toolsBtn" aria-expanded="false" onclick="toggleDealTools()">🧮 حسابات الصفقة</button>
         <div class="tools-box" id="toolsBox">
             <div class="tool-item">
+                <label>أبلّغ بكام؟ (المكسب في الألف)</label>
+                <div class="quote-list" id="quoteList"></div>
+            </div>
+            <div class="tool-item">
                 <label for="toolUsd">لو الدولار بقى كام؟ (ج.م)</label>
                 <input type="number" inputmode="decimal" id="toolUsd" step="any" oninput="renderDealTools()">
                 <div class="tool-out" id="toolUsdOut"></div>
@@ -2298,7 +2308,7 @@ function sendDealMessage(){
     if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
 }
 
-/* ══ حسابات الصفقة: تغيّر الدولار، والـ USDT الناقص ══ */
+/* ══ حسابات الصفقة: أبلّغ بكام، تغيّر الدولار، والـ USDT الناقص ══ */
 function toggleDealTools(){
     const open=document.getElementById('toolsBox').classList.toggle('open');
     document.getElementById('toolsBtn').setAttribute('aria-expanded',open);
@@ -2310,10 +2320,28 @@ function dealNumbers(){
     const base=usd>0&&dinar>0?(1000/usd)*dinar:null;
     return{usd,dinar,sell:sell>0?sell:null,amount:amount>0?amount:null,base};
 }
+const QUOTE_FILS=[70,80,90,100,120,130,140];
+function quotePrice(base,fils){return Math.ceil((base*1000+fils)-1e-6)/1000;}
+/* يحط السعر في خانة سعر البيع */
+function applyQuote(fils){
+    const d=dealNumbers();if(d.base===null)return;
+    document.getElementById('sellKwd').value=quotePrice(d.base,fils).toFixed(3);
+    saveInputs();checkLoss();
+    if(document.getElementById('quickResult').style.display!=='none')calculateProfit();
+    if(typeof showCloudToast==='function')showCloudToast('سعر البيع بقى '+quotePrice(d.base,fils).toFixed(3));
+}
 function renderDealTools(){
     const el=id=>document.getElementById(id),v=id=>parseFloat(el(id).value);
     const n=(x,d=2)=>x.toLocaleString('en-US',{maximumFractionDigits:d});
     const d=dealNumbers();let out='';
+
+    // أبلّغ بكام: التكلفة + المكسب، والسعر متقرّب لأقرب فلس لفوق
+    el('quoteList').innerHTML=d.base===null
+        ?'<div class="tool-out" style="margin:0;">اكتب سعر الدولار وسعر شراء الدينار فوق الأول</div>'
+        :QUOTE_FILS.map(f=>{
+            const p=quotePrice(d.base,f),on=d.sell&&Math.abs(d.sell-p)<1e-9;
+            return `<button type="button" class="${on?'on':''}" onclick="applyQuote(${f})"><span>${f} فلس</span><b>${p.toFixed(3)}</b><i>${d.amount?'+'+n((p-d.base)*d.amount)+' KWD':''}</i></button>`;
+        }).join('');
 
     // تغيّر الدولار
     const nu=v('toolUsd');
