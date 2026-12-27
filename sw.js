@@ -1,4 +1,4 @@
-const CACHE_NAME = 'binance-ledger-pro-pwa-v3.2';
+const CACHE_NAME = 'binance-ledger-pro-pwa-v3.3';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  // أسعار السوق لازم تيجي من الشبكة دايماً
+  if (url.pathname.endsWith('/prices.json')) return;
   // Never cache live currency APIs or Cloud Sync endpoints
   if (
     url.hostname.includes('exchangerate-api.com') ||

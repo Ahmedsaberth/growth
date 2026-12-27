@@ -1474,12 +1474,32 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
   white-space: pre-line;
 }
 
+/* ── أسعار السوق ── */
+.egp-pill.old .egp-pill-dot{background:var(--orange);box-shadow:none;}
+.egp-pill.old .egp-pill-val,.egp-pill.old .egp-pill-time{color:var(--orange);display:inline;}
+@media(max-width:520px){.nav-bar{gap:4px;}.nav-btn{padding:11px 3px;font-size:11.5px;letter-spacing:0;}}
+.mkt-time{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:rgba(245,247,255,.65);margin-bottom:14px;}
+.mkt-time.old{color:var(--orange);}
+.mkt-time button{flex:none;padding:8px 12px;font-size:12px;letter-spacing:0;}
+.mkt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.mkt-card{background:rgba(6,8,22,.6);border:var(--border-card);border-radius:10px;padding:10px 4px;text-align:center;}
+.mkt-card .l{font-size:12px;color:rgba(245,247,255,.7);}
+.mkt-card .v{font-family:'Share Tech Mono',monospace;font-size:20px;color:var(--cyan);margin:4px 0;}
+.mkt-card .d{font-size:11px;color:rgba(245,247,255,.55);}
+.mkt-head{background:rgba(0,194,255,.07);border:var(--border-card);border-radius:10px;padding:12px;font-size:14px;font-weight:700;line-height:1.8;text-align:center;margin:14px 0;}
+.mkt-t{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 14px;}
+.mkt-t th,.mkt-t td{padding:9px 2px;font-size:12.5px;text-align:center;letter-spacing:0;line-height:1.35;overflow-wrap:anywhere;}
+.mkt-t td:first-child,.mkt-t th:first-child{text-align:right;color:rgba(245,247,255,.7);font-size:12px;}
+.mkt-t .n{font-family:'Share Tech Mono',monospace;font-size:14px;}
+.mkt-t small{display:block;font-size:10.5px;color:rgba(245,247,255,.55);}
+.mkt-note{font-size:12.5px;line-height:1.8;color:rgba(245,247,255,.75);margin-bottom:16px;}
 </style>
 </head>
 <body>
 
 <div class="nav-bar">
     <button class="nav-btn active" id="navBtnP1" onclick="showPage('p1',this)">💱 التحويل</button>
+    <button class="nav-btn"        id="navBtnP4" onclick="showPage('p4',this)">📊 أسعار السوق</button>
     <button class="nav-btn"        id="navBtnP2" onclick="showPage('p2',this)">💰 تتبع رأس المال</button>
     <button class="nav-btn"        id="navBtnP3" onclick="showPage('p3',this)">⚙️ الإعدادات</button>
 </div>
@@ -1645,6 +1665,17 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         </div>
     </div>
 </div><!-- end p1 -->
+
+<!-- ══ P4 أسعار السوق ══ -->
+<div class="page" id="p4">
+    <div class="container">
+        <h2>📊 أسعار السوق</h2>
+        <div class="mkt-time" id="mktTime"><span id="mktTimeTxt">جارٍ التحميل…</span><button onclick="mktLoad()">🔄 تحديث</button></div>
+        <div class="mkt-cards" id="mktCards"></div>
+        <div class="input-group"><label for="mktDinar">سعر شراء الدينار (نفس خانة التحويل)</label><input type="number" id="mktDinar" step="any" inputmode="decimal" oninput="mktSetDinar(this.value)"></div>
+        <div id="mktBody"></div>
+    </div>
+</div><!-- end p4 -->
 
 <!-- ══ P2 Capital Tracker ══ -->
 <div class="page" id="p2">
@@ -2071,13 +2102,81 @@ function showPage(id,btn){
     if(btn){
         btn.classList.add('active');
     }else{
-        const mapBtn={p1:'navBtnP1',p2:'navBtnP2',p3:'navBtnP3'};
+        const mapBtn={p1:'navBtnP1',p2:'navBtnP2',p3:'navBtnP3',p4:'navBtnP4'};
         const b=document.getElementById(mapBtn[id]);
         if(b)b.classList.add('active');
     }
     if(id==='p2'){cgtRender();fetchEGPRate();if(typeof renderCloudStatusUI==='function')renderCloudStatusUI();}
+    if(id==='p4'){mktLoad();}
     if(id==='p3'){populateSettingsTab();if(typeof renderCloudStatusUI==='function')renderCloudStatusUI();}
 }
+
+/* ════════════════════════════════
+   P4 — أسعار السوق (فرع prices، بيحدّثه .github/workflows/prices.yml)
+   الملف عام وفيه أسعار Binance والملا بس. سعر الدينار بيتقرا من الجهاز ومش بيترفع.
+════════════════════════════════ */
+const MKT_NA='السعر غير متاح', MKT_FEE=0.01, MKT_STALE_MIN=240;
+let mktData=null, mktOffline=false;
+const MKT_URL='https://raw.githubusercontent.com/Ahmedsaberth/growth/prices/prices.json';
+function mktIsOld(){ const t=Date.parse(mktData&&mktData.updated); return mktOffline||!isFinite(t)||Date.now()-t>MKT_STALE_MIN*60000; }
+async function mktFetch(){
+    try{
+        const r=await fetch(MKT_URL+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});
+        if(!r.ok)throw new Error(r.status);
+        mktData=await r.json(); mktOffline=false; lsSet('mktPrices',JSON.stringify(mktData));
+    }catch(e){ mktData=safeJSON(lsGet('mktPrices'),null); mktOffline=true; }
+}
+async function mktLoad(){
+    await mktFetch();
+    const own=document.getElementById('dinarPrice').value||lsGet('dinar')||'';
+    const inp=document.getElementById('mktDinar');
+    if(document.activeElement!==inp)inp.value=own;
+    mktRender();
+}
+function mktSetDinar(v){ document.getElementById('dinarPrice').value=v; saveInputs(); mktRender(); }
+function mktRender(){
+    const pos=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:null;};
+    const d=mktData||{}, B=pos(d.bank), V=pos(d.vodafone), M=pos(d.mulla), K=pos(document.getElementById('mktDinar').value);
+    const n=(x,p=3)=>x===null?MKT_NA:'<span class="n">'+x.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p})+'</span>';
+    const sub=(a,b)=>a===null||b===null?null:a-b;
+    const word=(x,p)=>{const a=Math.abs(x).toFixed(p);return +a===0?['زي بعض','']:[x>0?'أغلى':'أرخص',a];};
+    const diff=(x,p=1)=>{if(x===null)return MKT_NA;const w=word(x,p);return w[1]?w[0]+' <span class="n">'+w[1]+'</span>':w[0];};
+    // وقت آخر تحديث
+    const ts=Date.parse(d.updated), age=isFinite(ts)?Math.max(0,Math.round((Date.now()-ts)/60000)):null;
+    const old=mktIsOld();
+    const ago=age===null?'':age<60?'من '+age+' دقيقة':'من '+Math.floor(age/60)+' س '+(age%60)+' د';
+    const when=age===null?MKT_NA:new Date(ts).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'});
+    document.getElementById('mktTime').classList.toggle('old',old);
+    document.getElementById('mktTimeTxt').textContent=(old?'⚠️ سعر قديم · ':'🕓 ')+'آخر تحديث '+when+(ago?' ('+ago+')':'')+(mktOffline?' · مفيش اتصال':'');
+    // الكروت
+    const pv=d.prev||{};
+    const chg=(x,y,p)=>{y=pos(y);if(x===null||y===null)return '&nbsp;';const z=x-y;return Math.abs(z)<0.0005?'ثابت':(z>0?'▲ ':'▼ ')+Math.abs(z).toFixed(p);};
+    const card=(l,x,p,y)=>'<div class="mkt-card"><div class="l">'+l+'</div><div class="v">'+(x===null?'—':x.toFixed(p))+'</div><div class="d">'+(x===null?MKT_NA:chg(x,y,p))+'</div></div>';
+    document.getElementById('mktCards').innerHTML=card('🏦 دولار بنك',B,3,pv.bank)+card('🔴 دولار فودافون',V,3,pv.vodafone)+card('🏛️ المُلا (الألف)',M,3,pv.mulla);
+    // الحساب
+    const bank=B&&K?1000/B*K:null, voda=V&&K?1000/V*K:null, cash=voda===null?null:voda*(1+MKT_FEE);
+    const f=x=>x===null?null:x*1000;
+    const vb=f(sub(voda,bank)), cb=f(sub(cash,bank)), cv=f(sub(cash,voda));
+    const sell=(c,m)=>c===null?null:Math.ceil((c+m/1000)*1000-1e-7)/1000;
+    const say=(x,who)=>{const w=word(x,1);return w[1]?w[0]+who+' بـ '+w[1]+' فلس':w[0];};
+    const head=vb===null?'الفرق بين البنك والفودافون: '+MKT_NA:'الفودافون '+say(vb,' من البنك')+'، والنقدي '+say(cb,'')+' في كل ألف';
+    const tr=c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>', th=c=>'<thead><tr>'+c.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead>';
+    const tbl=(h,rows)=>'<table class="mkt-t">'+th(h)+'<tbody>'+rows.map(tr).join('')+'</tbody></table>';
+    document.getElementById('mktBody').innerHTML=
+        (K===null?'<div class="mkt-note">اكتب سعر شراء الدينار فوق عشان التكلفة والفروق تظهر.</div>':'')+
+        '<div class="mkt-head">'+head+'</div>'+
+        tbl(['','🏦 بنك','🔴 فودافون','💵 نقدي'],[
+            ['سعر الدولار',n(B),n(V),n(V===null?null:V/(1+MKT_FEE))],
+            ['تكلفة الألف',n(bank),n(voda),n(cash)],
+            ['الفرق عن البنك<small>بالفلس</small>','—',diff(vb),diff(cb)],
+            ['الفرق عن الفودافون<small>بالفلس</small>',diff(vb===null?null:-vb),'—',diff(cv)],
+            ...[60,70,80,90,100].map(m=>['بيع لمكسب '+m,n(sell(bank,m)),n(sell(voda,m)),n(sell(cash,m))])])+
+        '<div class="mkt-note">💵 '+(cv===null?'عمولة السحب 1%: '+MKT_NA:'عمولة السحب 1% بتكلف '+cv.toFixed(1)+' فلس في كل ألف، زوّدهم على سعر الفودافون عشان تغطيها')+'</div>'+
+        tbl(['الكمية','العمولة','فودافون عن البنك','نقدي عن البنك'],[100,300,500].map(q=>[
+            q+' ألف',n(q*10,0)+'<small>جنيه</small>'+n(cv===null?null:cv*q/1000,2)+'<small>دينار</small>',
+            diff(vb===null?null:vb*q/1000,2)+'<small>دينار</small>',diff(cb===null?null:cb*q/1000,2)+'<small>دينار</small>']));
+}
+setInterval(()=>{if(document.getElementById('p4').classList.contains('active'))mktLoad();},60000);
 
 /* ════════════════════════════════
    P1 — DAILY PROFIT CALCULATOR
@@ -2146,7 +2245,7 @@ function syncAutoProfitUI(){
     }
 }
 
-window.onload=function(){loadInputs();syncExchangeBadgeHref();syncAutoProfitUI();loadZakatState();applySectionsVisibilityUI();populateSettingsTab();displayHistory();cgtRender();egpMiniUpdate();setInterval(egpMiniUpdate,5000);initCloudSyncSystem();initPWASystem();};
+window.onload=function(){loadInputs();syncExchangeBadgeHref();syncAutoProfitUI();loadZakatState();applySectionsVisibilityUI();populateSettingsTab();displayHistory();cgtRender();egpMiniUpdate();setInterval(egpMiniUpdate,60000);initCloudSyncSystem();initPWASystem();};
 
 /* ── EGP Circular Badge & Customizable URL ── */
 const DEFAULT_EXCHANGE_BADGE_URL='https://www.almullaexchange.com/en/';
@@ -2212,28 +2311,13 @@ function openAlMullaExchange(e){
     if(win){ try{ win.opener=null; }catch(_){} }
     else window.location.href=url; // فقط إذا منع المتصفح فتح التبويب فعلاً
 }
+/* سعر المُلا الفعلي من نفس ملف أسعار السوق (P4)، مش تقدير */
 async function egpMiniUpdate(){
-    const priceEl=document.getElementById('egpMiniPrice');
-    const timeEl=document.getElementById('egpMiniTime');
-    const egpEl=document.getElementById('egpMiniEGP');
-    try{
-        const res=await fetch('https://api.exchangerate-api.com/v4/latest/EGP');
-        const d=await res.json();
-        const kwdRate=d.rates.KWD;
-        // معامل الصرافة (Al Mulla): يرفع سعر السوق ليطابق سعر الصرافة الفعلي.
-        // السوق ≈ 5.920 لكل 1000 جنيه، والصرافة تعرض ≈ 6.072 → المعامل = 6.072/5.920 ≈ 1.0257.
-        // عدّل هذا الرقم فقط لو تغيّر فرق الصرافة عن السوق مستقبلاً.
-        const DEALER_MARKUP=1.0257;
-        const kwdResult=(1000*kwdRate*DEALER_MARKUP).toFixed(3);
-        // EGP equivalent of 1 KWD (inverse)
-        const egpPer1Kwd = kwdRate>0?(1/kwdRate).toFixed(0):'—';
-        if(priceEl)priceEl.innerText=kwdResult;
-        if(egpEl)egpEl.innerText='= '+Number((1000)).toLocaleString()+' جنيه مصري';
-        if(timeEl)timeEl.innerText='آخر تحديث '+nowTime12();
-    }catch(e){
-        if(priceEl)priceEl.innerText='···';
-        if(timeEl)timeEl.innerText='تعذّر الاتصال';
-    }
+    await mktFetch();
+    const m=parseFloat(mktData&&mktData.mulla), ok=isFinite(m)&&m>0;
+    document.getElementById('egpMiniPrice').innerText=ok?m.toFixed(3):'···';
+    document.getElementById('egpCircle').classList.toggle('old',!ok||mktIsOld());
+    document.getElementById('egpMiniTime').innerText=!ok?'غير متاح':mktIsOld()?'قديم':'';
 }
 
 /* ── المصدر الوحيد لسعر تحويل USDT ↔ KWD: آخر رقم في خانة "سعر شراء الدينار" ── */
