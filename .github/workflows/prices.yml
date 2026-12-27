@@ -1,0 +1,29 @@
+name: Update market prices
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read prices
+        run: |
+          mkdir out
+          git fetch --depth 1 origin prices && git show FETCH_HEAD:prices.json > old.json || true
+          python3 scripts/update_prices.py out/prices.json old.json
+      # prices.json lives alone on the "prices" branch, so main keeps a clean history
+      - name: Save prices
+        run: |
+          cd out
+          git init -q -b prices
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -q -m "Update market prices"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prices
