@@ -225,7 +225,9 @@ button:hover::after{opacity:1;}
 .tool-out{margin-top:8px;font-size:13.5px;line-height:1.8;color:rgba(214,226,250,0.8);}
 .tool-out b{color:#fff;font-weight:700;unicode-bidi:isolate;}
 .tool-out b.g{color:var(--green);}
-.tool-item .tool-apply{width:100%;margin-top:8px;padding:10px;font-size:13px;}
+.tool-copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
+.tool-copy-row .tool-out{margin-top:0;min-width:0;}
+.tool-copy{flex:none;padding:9px 12px;font-size:12.5px;letter-spacing:0;border-radius:10px;white-space:nowrap;}
 .month-margins section div{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:4px;border-radius:6px;font-size:13px;background:rgba(6,8,22,0.5);border:1px solid rgba(0,194,255,0.08);}
 .month-margins section span{color:rgba(170,215,245,0.8);}
 .month-margins b{color:var(--green);}
@@ -1507,8 +1509,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <span id="netTotalEgpLabel" style="font-weight:bold;font-size:17px;"></span></div>
                 <div style="margin-top:10px;">صافي الربح الكلي بالـ <bdi>USDT</bdi>:&rlm;
                 <span id="netTotalUsdtLabel" style="font-weight:bold;font-size:17px;"></span></div>
-                <div id="netAfterFeeRow" style="display:none;margin-top:10px;">الربح بعد الرسوم (اللي هيتسجل):
-                <span id="netAfterFeeLabel" style="font-weight:bold;font-size:17px;color:#FFD278;"></span></div>
             </div>
             <div class="deal-msg">
                 <div class="deal-msg-text" id="dealMsgText"></div>
@@ -1518,25 +1518,14 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <button type="button" class="btn-export" id="toolsBtn" aria-expanded="false" onclick="toggleDealTools()">🧮 حسابات الصفقة</button>
         <div class="tools-box" id="toolsBox">
             <div class="tool-item">
-                <label for="toolDiscount">العميل عايز سعر كام؟ (KWD)</label>
-                <input type="number" inputmode="decimal" id="toolDiscount" step="any" oninput="renderDealTools()">
-                <div class="tool-out" id="toolDiscountOut"></div>
-                <button type="button" class="tool-apply" id="toolDiscountApply" style="display:none;" onclick="applyDiscountPrice()">حط السعر ده في سعر البيع</button>
-            </div>
-            <div class="tool-item">
                 <label for="toolUsd">لو الدولار بقى كام؟ (ج.م)</label>
                 <input type="number" inputmode="decimal" id="toolUsd" step="any" oninput="renderDealTools()">
                 <div class="tool-out" id="toolUsdOut"></div>
             </div>
             <div class="tool-item">
-                <label for="toolFee">رسوم التحويل اللي عليك (ج.م)</label>
-                <input type="number" inputmode="decimal" id="toolFee" step="any" min="0" oninput="renderDealTools()">
-                <div class="tool-out" id="toolFeeOut"></div>
-            </div>
-            <div class="tool-item">
                 <label for="toolHave">معاك كام USDT؟</label>
                 <input type="number" inputmode="decimal" id="toolHave" step="any" min="0" oninput="renderDealTools()">
-                <div class="tool-out" id="toolHaveOut"></div>
+                <div class="tool-copy-row"><div class="tool-out" id="toolHaveOut"></div><button type="button" class="tool-copy" id="toolHaveCopy" onclick="copyRemaining()">📋 نسخ الباقي</button></div>
             </div>
         </div>
         <div class="sheikh-card" id="sheikhCard">
@@ -2309,7 +2298,7 @@ function sendDealMessage(){
     if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
 }
 
-/* ══ حسابات الصفقة: الخصم، تغيّر الدولار، الرسوم، الـ USDT الناقص ══ */
+/* ══ حسابات الصفقة: تغيّر الدولار، والـ USDT الناقص ══ */
 function toggleDealTools(){
     const open=document.getElementById('toolsBox').classList.toggle('open');
     document.getElementById('toolsBtn').setAttribute('aria-expanded',open);
@@ -2321,34 +2310,12 @@ function dealNumbers(){
     const base=usd>0&&dinar>0?(1000/usd)*dinar:null;
     return{usd,dinar,sell:sell>0?sell:null,amount:amount>0?amount:null,base};
 }
-/* رسوم التحويل بالدينار بنفس أسعار الصفقة */
-function dealFee(){
-    const egp=parseFloat(document.getElementById('toolFee').value),d=dealNumbers();
-    if(!(egp>0)||d.base===null)return{egp:0,kwd:0};
-    return{egp,kwd:egp/1000*d.base};
-}
 function renderDealTools(){
     const el=id=>document.getElementById(id),v=id=>parseFloat(el(id).value);
     const n=(x,d=2)=>x.toLocaleString('en-US',{maximumFractionDigits:d});
-    const d=dealNumbers(),fee=dealFee();
-    const gross=d.base!==null&&d.sell&&d.amount?(d.sell-d.base)*d.amount:null;
+    const d=dealNumbers();let out='';
 
-    // 1) الخصم
-    const want=v('toolDiscount');let out='',apply=false;
-    if(d.base===null||!d.sell||!d.amount)out='اكتب الأسعار والمبلغ فوق الأول';
-    else if(!(want>0)&&gross>=0)out='ربحك دلوقتي <b class="g">'+n(gross-fee.kwd)+'</b> دينار بسعر '+n(d.sell,6);
-    else if(want<d.base||(!(want>0)&&gross<0))out='أقل سعر تقدر توافق عليه <b>'+(Math.ceil(d.base*1000-1e-6)/1000).toFixed(3)+'</b>';
-    else{
-        const p=(want-d.base)*d.amount,diff=p-gross;
-        out='ربحك يبقى <b class="g">'+n(p-fee.kwd)+'</b>'+(gross>=0?' بدل <b>'+n(gross-fee.kwd)+'</b>':'')+' دينار'
-            +(gross>=0&&Math.abs(diff)>=0.005?' ('+(diff<0?'أقل بـ ':'أكتر بـ ')+n(Math.abs(diff))+')':'')
-            +'<br>مكسبك في الألف <b>'+n((want-d.base)*1000,1)+'</b> فلس';
-        apply=Math.abs(want-d.sell)>1e-9;
-    }
-    el('toolDiscountOut').innerHTML=out;
-    el('toolDiscountApply').style.display=apply?'block':'none';
-
-    // 3) تغيّر الدولار
+    // تغيّر الدولار
     const nu=v('toolUsd');
     if(d.base===null)out='اكتب سعر الدولار وسعر شراء الدينار فوق الأول';
     else if(!(nu>0)||nu===d.usd)out=d.usd>0.1?'كل 10 قروش ينزلها الدولار، تكلفة الألف تزيد حوالي <b>'+n(((1000/(d.usd-0.1))*d.dinar-d.base)*1000,1)+'</b> فلس':'';
@@ -2359,34 +2326,29 @@ function renderDealTools(){
     }
     el('toolUsdOut').innerHTML=out;
 
-    // 4) الرسوم
-    const over=gross!==null&&fee.kwd>0&&gross-fee.kwd<0;
-    if(d.base===null)out='اكتب سعر الدولار وسعر شراء الدينار فوق الأول';
-    else if(!(fee.kwd>0))out='اللي هتكتبه هنا يتخصم من ربح الصفقة دي بس لما تحفظها';
-    else if(over)out='الرسوم أكبر من ربح الصفقة، راجع الرقم';
-    else out='الرسوم = <b>'+n(fee.kwd,3)+'</b> دينار'+(gross!==null?'<br>ربحك الصافي <b class="g">'+n(gross-fee.kwd)+'</b> بدل <b>'+n(gross)+'</b> دينار، وده اللي هيتسجل':'');
-    el('toolFeeOut').innerHTML=out;
-    const show=gross!==null&&fee.kwd>0&&!over;
-    el('netAfterFeeRow').style.display=show?'block':'none';
-    if(show)el('netAfterFeeLabel').innerText='+'+n(gross-fee.kwd)+' KWD';
-
-    // 6) الـ USDT الناقص
+    // الـ USDT الناقص
     const have=v('toolHave'),need=d.usd>0&&d.amount?Math.trunc((d.amount*1000/d.usd+0.01)*100)/100:NaN; // نفس معادلة خانة USDT فوق
     if(!(d.usd>0)||!d.amount||!isFinite(need))out='اكتب سعر الدولار والمبلغ فوق الأول';
     else if(!(have>=0))out='الصفقة محتاجة <b>'+n(need)+'</b> USDT';
     else if(have<need)out='ناقصك <b>'+n(need-have)+'</b> USDT، يعني حوالي <b>'+n((need-have)*d.usd,0)+'</b> جنيه';
     else out='يكفّي الصفقة، ويفضل معاك <b class="g">'+n(have-need)+'</b> USDT';
     el('toolHaveOut').innerHTML=out;
+    // الباقي = الناقص لو الـ USDT مش مكفّي (أو كل المطلوب لو الخانة فاضية)، أو اللي هيفضل معاك لو مكفّي
+    const rest=isFinite(need)?Math.abs(need-(have>=0?have:0)):0;
+    const cp=el('toolHaveCopy');
+    cp.dataset.value=rest>=0.005?rest.toFixed(2):'';
+    cp.style.display=cp.dataset.value?'':'none';
 }
-function applyDiscountPrice(){
-    const w=document.getElementById('toolDiscount');
-    if(!(parseFloat(w.value)>0))return;
-    document.getElementById('sellKwd').value=w.value;
-    w.value='';
-    saveInputs();checkLoss();
-    if(document.getElementById('quickResult').style.display!=='none')calculateProfit();
+function copyRemaining(){
+    const b=document.getElementById('toolHaveCopy'),val=b.dataset.value;
+    if(!val)return;
+    const done=()=>{
+        b.textContent='✅ اتنسخ';
+        clearTimeout(b._timer);b._timer=setTimeout(()=>{b.textContent='📋 نسخ الباقي';},1600);
+    };
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(val).then(done).catch(()=>{fallbackCopy(val);done();});
+    else{fallbackCopy(val);done();}
 }
-
 /* Quick Presets */
 function setPreset(val){
     document.getElementById('totalAmount').value=val;
@@ -2498,9 +2460,7 @@ async function saveToHistory(){
     const sell=parseFloat(document.getElementById('sellKwd').value);
     if(sell<(1000/usd)*dinar&&!(await showAppConfirm("⚠️ صفقة بخسارة! هل تريد الحفظ؟")))return;
     const amount=parseFloat(document.getElementById('totalAmount').value)||0;
-    const fee=dealFee();
-    if(fee.kwd>0&&calc.net*amount-fee.kwd<0){showAppAlert('رسوم التحويل أكبر من ربح الصفقة. راجع رقم الرسوم في "حسابات الصفقة".');return;}
-    const totalProfit=parseFloat((calc.net*amount-fee.kwd).toFixed(2));
+    const totalProfit=parseFloat((calc.net*amount).toFixed(2));
     const now=new Date();
     const nowTs=now.getTime();
     const txId='tx_'+nowTs+'_'+Math.random().toString(36).slice(2,7);
@@ -2520,7 +2480,6 @@ async function saveToHistory(){
         addedToCapital:false
     };
     if(SHEIKH_AUTO||sheikhMode)tx.sheikhAhmed=true;
-    if(fee.kwd>0){tx.feeEgp=fee.egp;tx.feeKwd=parseFloat(fee.kwd.toFixed(3));}
 
     // إذا كانت خاصية إضافة الأرباح تلقائياً مفعلة، والمعاملة مربحة (صافي ربح > 0) ومسجلة بعد لحظة التفعيل ولم يسبق إضافتها
     // معاملات الشيخ أحمد لا تُضاف إلى رأس المال أبداً
@@ -2560,8 +2519,6 @@ async function saveToHistory(){
     markLocalModified(true);
     const btn=document.getElementById('saveBtn');
     btn.classList.remove('flash-save');void btn.offsetWidth;btn.classList.add('flash-save');
-    document.getElementById('toolFee').value=''; // الرسوم لصفقة واحدة بس
-    renderDealTools();
     displayHistory();
     if(tx.sheikhAhmed){
         toggleSheikhMode(false); // الزر يعمل لمعاملة واحدة فقط
