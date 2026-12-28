@@ -1548,6 +1548,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 .wa-grid button.add{border-style:dashed;background:none;color:#A9F0C4;font-size:13px;font-weight:600;}
 #p1 .wa-grid.editing button:not(.add){border-color:#FFC24B;background:rgba(255,194,75,.1);}
 .wa-hint{margin-top:10px;font-size:12.5px;line-height:1.7;color:rgba(205,232,216,.8);}
+#p1 #waNextBtn{width:100%;margin-top:12px;border:0;background:#25D366;color:#04261A;font-size:15px;}
 .wa-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
 #p1 .wa-modes button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 4px;border:1px solid rgba(var(--ac),.25);background:none;color:rgba(205,232,216,.8);font-size:13px;box-shadow:none;}
 #p1 .wa-modes button.on{border-color:rgb(var(--ac));background:rgba(var(--ac),.16);color:#fff;}
@@ -1637,9 +1638,10 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                     <div class="wa-people-head"><span id="waPeopleTitle">تبعت لمين؟</span><button type="button" class="wa-edit" id="waEditBtn" onclick="toggleWaEdit()">✏️ تعديل</button></div>
                     <div class="wa-grid" id="waGrid"></div>
                     <div class="wa-hint" id="waHint"></div>
+                    <button type="button" id="waNextBtn" onclick="sendWaNext()" hidden></button>
                     <div class="wa-modes" id="waModes" hidden>
                         <button type="button" data-m="share" onclick="setWaMode('share')">📤 الصورة جاهزة<small>تختار اسمه من واتساب</small></button>
-                        <button type="button" data-m="chat" onclick="setWaMode('chat')">💬 محادثته على طول<small>تلصق الصورة بنفسك</small></button>
+                        <button type="button" data-m="chat" onclick="setWaMode('chat')">💬 محادثته على طول<small>تلصق الصورة وبعدها النص</small></button>
                     </div>
                 </div>
             </section>
@@ -2463,7 +2465,7 @@ const WA_KEY='waContacts',WA_MAX=6;
 const WA_MODE_KEY='waSendMode';
 const waUseShare=()=>!!waFile&&canShareWaFile(waFile)&&lsGet(WA_MODE_KEY)!=='chat';
 function setWaMode(m){lsSet(WA_MODE_KEY,m);renderWaPeople();}
-let waFile=null,waPng=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
+let waNext=null,waFile=null,waPng=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const canShareWaFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));}catch(e){return false;}};
 const waSizeTxt=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
@@ -2515,7 +2517,7 @@ async function pickWaImage(input){
     try{
         const out=await compressWaImage(f),png=await waToPng(out);
         if(job!==waJob)return;
-        waPng=png;
+        waPng=png;waNext=null;
         if(waUrl)URL.revokeObjectURL(waUrl);
         waFile=out;waUrl=URL.createObjectURL(out);waSharedFor='';
         document.getElementById('waImgEl').src=waUrl;
@@ -2527,7 +2529,7 @@ async function pickWaImage(input){
     if(job===waJob){txt.textContent=waFile?'🔄 غيّر الصورة':'📷 ضيف صورة التنفيذ';renderWaPeople();}
 }
 function clearWaImage(){
-    waJob++;waFile=waPng=null;waSharedFor='';
+    waJob++;waFile=waPng=waNext=null;waSharedFor='';
     if(waUrl)URL.revokeObjectURL(waUrl);waUrl='';
     document.getElementById('waImg').hidden=true;
     document.getElementById('waImgEl').removeAttribute('src');
@@ -2574,7 +2576,8 @@ function renderWaPeople(){
     document.getElementById('waHint').textContent=waEditing?'':!l.length?'ضيف لحد 6 أشخاص بأرقامهم، وهيفضلوا محفوظين على الجهاز ده.'
         :!waFile?'هيفتح محادثته والرسالة مكتوبة، ناقص تدوس إرسال.'
         :waUseShare()?'1. اختار واتساب وبعدها اسمه، وابعت الصورة. 2. النص منسوخ: الصقه في المحادثة وابعته وراها.'
-        :'هيفتح محادثته والرسالة مكتوبة، والصورة منسوخة: اضغط مطوّل في خانة الكتابة واختار "لصق"، وابعت.';
+        :'1. محادثته هتفتح: اضغط مطوّل في خانة الكتابة، "لصق"، وابعت الصورة. 2. هات النص من حافظة الكيبورد 📋، أو ارجع هنا ودوس زرار النص.';
+    const nx=document.getElementById('waNextBtn');nx.hidden=!waNext||waEditing;nx.textContent=waNext?'2️⃣ ابعت النص لـ '+waNext.name:'';
     document.getElementById('waModes').hidden=waEditing||!l.length||!waFile||!canShareWaFile(waFile);
     document.querySelectorAll('#waModes button').forEach(b=>{const on=(b.dataset.m==='share')===waUseShare();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
 }
@@ -2613,12 +2616,26 @@ async function sendToPerson(id){
     if(!p||!m)return;
     if(waUseShare()){await shareWaImage(p,m);return;}
     if(waFile){
-        let copied=false;
-        try{await navigator.clipboard.write([new ClipboardItem({'image/png':waPng})]);copied=true;}catch(e){}
-        showCloudToast(copied?'✅ الصورة اتنسخت، الصقها في المحادثة':'الصورة ما اتنسختش، ارفقها من 📎 جوه المحادثة');
-        waSharedFor=m;
+        // النص الأول وبعده الصورة: الاتنين يفضلوا في حافظة الكيبورد، والصورة هي اللي تتلصق الأول
+        try{
+            try{await navigator.clipboard.writeText(m);await new Promise(r=>setTimeout(r,350));}catch(e){}
+            await navigator.clipboard.write([new ClipboardItem({'image/png':waPng})]);
+        }catch(e){
+            showAppAlert('المتصفح ده رفض ينسخ الصورة. اختار "📤 الصورة جاهزة" من تحت الأسماء، أو افتح الموقع من Chrome.');
+            return;
+        }
+        showCloudToast('✅ الصورة اتنسخت، الصقها وابعتها');
+        waSharedFor=m;waNext={phone:p.phone,name:p.name,text:m};renderWaPeople();
+        window.open('https://wa.me/'+p.phone,'_blank','noopener');
+        return;
     }
     window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent(m),'_blank','noopener');
+}
+/* الرسالة التانية: نفس المحادثة والنص مكتوب جاهز */
+function sendWaNext(){
+    if(!waNext)return;
+    const n=waNext;waNext=null;renderWaPeople();
+    window.open('https://wa.me/'+n.phone+'?text='+encodeURIComponent(n.text),'_blank','noopener');
 }
 /* الصورة لوحدها تروح للواتساب، والنص يتنسخ عشان يتلصق وراها في رسالة تانية */
 async function shareWaImage(p,m){
