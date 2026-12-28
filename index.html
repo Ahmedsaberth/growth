@@ -1526,6 +1526,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 .month-sub{font-size:12px;color:rgba(226,234,250,.66);}
 
 /* إرسال واتساب: معاينة الرسالة زي ما هتوصل */
+#p1 .calc-on{border-color:var(--cyan);color:#fff;background:linear-gradient(135deg,rgba(0,194,255,.3),rgba(123,97,255,.2));box-shadow:inset 0 2px 8px rgba(0,0,0,.45),0 0 12px rgba(0,194,255,.35);}
 .wa-bubble{padding:6px;border-radius:14px 4px 14px 14px;background:#075E54;box-shadow:0 2px 10px rgba(0,0,0,.35);}
 #p1 .wa-bubble .deal-msg-text{padding:6px 8px 4px;background:none;font-size:15px;color:#F2FFF9;}
 .wa-img{position:relative;border-radius:10px;overflow:hidden;background:#04352f;}
@@ -1603,7 +1604,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div id="lossWarning" class="loss-warning">⚠️ تحذير: سعر البيع أقل من السعر الأساسي — هذه صفقة بخسارة!</div>
         <button type="button" class="sheikh-toggle" id="sheikhToggle" onclick="toggleSheikhMode()" style="display:none">👳 معاملة الشيخ أحمد</button>
         <div class="btn-container">
-            <button onclick="calculateProfit()">حساب مؤقت</button>
+            <button class="calc-on" aria-pressed="true" onclick="if(calculateProfit()!==undefined)document.getElementById('quickResult').scrollIntoView({behavior:'smooth',block:'start'})">حساب مؤقت</button>
             <button class="btn-save" id="saveBtn" onclick="saveToHistory()">حفظ في السجل 💾</button>
         </div>
         <div id="quickResult" class="results-box" style="display:none;">
@@ -2388,6 +2389,7 @@ function loadInputs(){
     syncPreset();
     updateUsdtConvert();
     renderDealTools();
+    refreshQuickResult();
 }
 
 /* ── USDT conversion (additive feature) ── */
@@ -2722,8 +2724,8 @@ function checkLoss(){
 /* لو مربع النتيجة مفتوح، يتحدث مع أي تغيير في الأسعار أو المبلغ */
 function refreshQuickResult(){
     const b=document.getElementById('quickResult');
-    if(!b||b.style.display==='none')return;
-    const d=dealNumbers();
+    if(!b)return;
+    const d=dealNumbers(); // الحساب المؤقت شغال على طول
     if(d.base===null)b.style.display='none';else calculateProfit();
 }
 function calculateProfit(strict){
