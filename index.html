@@ -217,9 +217,6 @@ button:hover::after{opacity:1;}
 #quickResult{margin-left:-18px;margin-right:-18px;padding:20px 16px;font-size:14px;line-height:1.7;}
 /* تأثير حركة الدولار */
 .tools-box{margin:14px -18px 0;padding:4px 16px 16px;border-radius:8px;border:1px dashed rgba(0,194,255,0.25);background:rgba(0,194,255,0.03);}
-.tools-title{padding:12px 0 0;text-align:center;font-size:15px;font-weight:700;color:var(--cyan);}
-.quote-box{margin:10px 0 14px;}
-.quote-title{margin-bottom:8px;font-size:13px;color:rgba(170,215,245,0.9);}
 #quickResult.quotes-only .needs-sell{display:none;}
 .tool-item{padding:14px 0 12px;border-bottom:1px dashed rgba(0,194,255,0.15);}
 .tool-item:last-child{border-bottom:0;padding-bottom:0;}
@@ -250,9 +247,7 @@ button:hover::after{opacity:1;}
 .month-margins section span{color:rgba(170,215,245,0.8);}
 .month-margins b{color:var(--green);}
 /* رسالة الصفقة للعميل */
-.deal-msg{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(0,194,255,0.15);}
 .deal-msg-text{white-space:pre-line;padding:10px 14px;border-radius:8px;background:rgba(6,8,22,0.55);font-family:'Exo 2',sans-serif;font-size:14px;line-height:1.8;color:rgba(230,238,250,0.9);user-select:text;-webkit-user-select:text;}
-.deal-msg .btn-export:disabled{opacity:.45;cursor:default;box-shadow:none;}
 .profit-pos{color:var(--green);font-weight:bold;text-shadow:0 0 6px rgba(0,255,178,0.5);}
 
 /* ── HISTORY ── */
@@ -1474,6 +1469,87 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
   white-space: pre-line;
 }
 
+/* ══ هوية صفحة التحويل: كل قسم له لون واحد ثابت في الإطار والرمز والعنوان ══
+   اللبني: بياناتك | البنفسجي: أسعار البيع | الأخضر الفاتح: الربح | أخضر واتساب: الإرسال
+   البرتقالي: حركة الدولار | الدهبي: الشيخ أحمد | الأزرق: السجل | الوردي: الإحصائيات */
+#p1{--ac:0,194,255;font-family:'Exo 2',sans-serif;}
+#p1 *{font-family:inherit;letter-spacing:0;}
+#p1 [hidden]{display:none !important;}
+#p1 h2,#p1 h3{letter-spacing:0;font-weight:700;}
+#p1 h2{font-size:20px;}
+#p1 .h2-row{margin-bottom:14px;}
+#p1 h3{font-size:17px;color:rgb(var(--ac));text-shadow:0 0 12px rgba(var(--ac),.45);}
+#p1 .input-group label{font-size:13.5px;color:rgba(150,215,250,.95);}
+#p1 .preset-btn{font-size:13px;}
+.sec-quote{--ac:164,139,255;}
+.sec-gain{--ac:0,255,178;}
+.sec-wa{--ac:37,211,102;}
+.sec-usd{--ac:255,154,60;}
+#p1 .history-container{--ac:110,168,255;}
+#p1 .stats-container{--ac:240,139,255;}
+.sec{margin-top:14px;padding:14px 14px 16px;border-radius:14px;border:1px solid rgba(var(--ac),.34);background:linear-gradient(160deg,rgba(var(--ac),.09),rgba(6,8,22,.45) 70%);}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15.5px;font-weight:700;line-height:1.4;color:rgb(var(--ac));}
+.sec-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-size:16px;background:rgba(var(--ac),.14);border:1px solid rgba(var(--ac),.32);}
+.sec-head small{margin-inline-start:auto;font-size:12px;font-weight:400;color:rgba(214,226,250,.72);}
+#p1 #quickResult{margin:20px -18px 0;padding:0;border:0;background:none;}
+#p1 #quickResult .sec:first-child{margin-top:0;}
+#p1 .tools-box{margin:14px -18px 0;}
+#p1 .sheikh-card{margin:14px -18px 0;}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(var(--ac),.13);font-size:14px;color:rgba(226,234,250,.88);}
+.kv:last-child{border-bottom:0;padding-bottom:0;}
+.kv > span:last-child{font-weight:700;font-size:16px;white-space:nowrap;}
+#p1 .sec-quote .kv{padding:0 0 12px;margin-bottom:12px;}
+#p1 .sec-quote #basePriceLabel{color:rgb(var(--ac));}
+#p1 .sec-gain .kv.main > span:last-child{font-size:20px;}
+#p1 .quote-list button{border-color:rgba(var(--ac),.26);}
+#p1 .quote-list button.on{border-color:rgb(var(--ac));background:rgba(var(--ac),.18);}
+#p1 .quote-list span{color:rgba(214,204,255,.9);}
+#p1 .sec-usd .tool-item{padding:0;}
+#p1 .sec-usd .tool-item label{color:rgba(255,214,176,.92);}
+#p1 .sec-usd input{border-color:rgba(var(--ac),.32);background:rgba(var(--ac),.05);}
+#p1 .sec-usd input:focus{border-color:rgb(var(--ac));box-shadow:0 0 12px rgba(var(--ac),.35);}
+#p1 .qirsh-row button{border-color:rgba(var(--ac),.24);color:rgba(255,222,192,.8);}
+#p1 .qirsh-row button.on{border-color:rgb(var(--ac));color:#fff;background:rgba(var(--ac),.2);}
+#p1 .qirsh-grid div{border-color:rgba(var(--ac),.18);}
+#p1 .history-container h3{border-color:rgba(var(--ac),.25);}
+#p1 .daily-summary{border-color:rgba(var(--ac),.24);}
+#p1 .daily-header{color:rgb(var(--ac));font-size:13px;background:rgba(var(--ac),.1);border-color:rgba(var(--ac),.18);}
+#p1 th{color:rgba(var(--ac),.85);background:rgba(var(--ac),.05);font-size:12px;}
+#p1 .search-bar input{border-color:rgba(var(--ac),.3);}
+#p1 .history-container .btn-export{color:rgb(var(--ac));border-color:rgba(var(--ac),.5);background:rgba(var(--ac),.1);}
+#p1 .stats-container{margin-top:20px;border-color:rgba(var(--ac),.28);}
+#p1 .stat-card{border-color:rgba(var(--ac),.2);background:rgba(var(--ac),.05);}
+#p1 .stat-label,#p1 .stats-alltime-title{font-size:12px;color:rgba(244,196,255,.82);}
+#p1 .stat-value.yellow{color:var(--green);text-shadow:0 0 8px rgba(0,255,178,.4);}
+#p1 .stat-value.blue,#p1 .stat-value.orange{color:rgb(var(--ac));text-shadow:0 0 8px rgba(var(--ac),.4);}
+#p1 .month-highlight-title{font-size:13px;}
+#p1 .month-sub{font-size:12px;color:rgba(226,234,250,.66);}
+
+/* إرسال واتساب: معاينة الرسالة زي ما هتوصل */
+.wa-bubble{padding:6px;border-radius:14px 4px 14px 14px;background:#075E54;box-shadow:0 2px 10px rgba(0,0,0,.35);}
+#p1 .wa-bubble .deal-msg-text{padding:6px 8px 4px;background:none;font-size:15px;color:#F2FFF9;}
+.wa-img{position:relative;border-radius:10px;overflow:hidden;background:#04352f;}
+.wa-img img{display:block;width:100%;max-height:300px;object-fit:cover;object-position:top;cursor:pointer;}
+#p1 .wa-x{position:absolute;top:8px;left:8px;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:rgba(6,8,22,.78);color:#fff;font-size:15px;}
+.wa-size{position:absolute;bottom:8px;right:8px;padding:3px 10px;border-radius:999px;background:rgba(6,8,22,.78);color:#fff;font-size:12px;}
+.wa-pick{display:block;margin-top:10px;padding:13px;border-radius:10px;text-align:center;cursor:pointer;border:1px dashed rgba(var(--ac),.5);background:rgba(var(--ac),.05);}
+#p1 label.wa-pick{margin-bottom:0;font-size:14px;font-weight:600;color:#A9F0C4;}
+.wa-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+.wa-pick:focus-within{outline:2px solid rgb(var(--ac));outline-offset:2px;}
+#p1 #dealMsgBtn{width:100%;margin-top:10px;border:0;background:#25D366;color:#04261A;font-size:15.5px;}
+#p1 #dealMsgBtn:disabled{opacity:.4;cursor:default;box-shadow:none;}
+.wa-people{margin-top:14px;}
+.wa-people-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px;color:rgba(226,240,232,.92);}
+#p1 .wa-edit{flex:none;padding:8px 10px;border:0;background:none;color:#A9F0C4;font-size:13px;box-shadow:none;}
+.wa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+#p1 .wa-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:78px;padding:10px 4px;border-radius:12px;border:1px solid rgba(var(--ac),.4);background:rgba(var(--ac),.1);color:#fff;text-transform:none;}
+#p1 .wa-grid button b{max-width:100%;font-size:14.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;}
+#p1 .wa-grid button small{font-size:11.5px;font-weight:400;color:rgba(190,240,210,.8);}
+#p1 .wa-grid button.add{border-style:dashed;background:none;color:#A9F0C4;font-size:13px;font-weight:600;}
+#p1 .wa-grid.editing button:not(.add){border-color:#FFC24B;background:rgba(255,194,75,.1);}
+.wa-hint{margin-top:10px;font-size:12.5px;line-height:1.7;color:rgba(205,232,216,.8);}
+#waPhoneHint{min-height:20px;margin:-6px 0 10px;font-size:13px;color:rgba(214,226,250,.8);}
+#waPhoneHint.bad{color:#FFB08A;}
 </style>
 </head>
 <body>
@@ -1497,16 +1573,16 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <span id="egpMiniEGP" style="display:none;"></span>
             </a>
         </div>
-        <div class="input-group"><label>سعر الدولار</label><input type="number" id="usdPrice" step="any" oninput="saveInputs();checkLoss();updateUsdtConvert();"></div>
+        <div class="input-group"><label for="usdPrice">💵 سعر الدولار</label><input type="number" id="usdPrice" step="any" oninput="saveInputs();checkLoss();updateUsdtConvert();"></div>
         <div class="usdt-convert-row">
             <span class="usdt-convert-label">USDT</span>
             <span id="usdtConvertVal" class="usdt-convert-val" onclick="copyUsdtConvert()" title="اضغط للنسخ">—</span>
             <span id="usdtCopyToast" class="usdt-copy-toast">✅ تم نسخ القيمة</span>
         </div>
-        <div class="input-group"><label>سعر شراء الدينار (مقابل الدولار)</label><input type="number" id="dinarPrice" step="any" oninput="saveInputs();checkLoss();"></div>
-        <div class="input-group"><label>سعر البيع النهائي (KWD)</label><input type="number" id="sellKwd" step="any" oninput="saveInputs();checkLoss();"></div>
+        <div class="input-group"><label for="dinarPrice">🇰🇼 سعر شراء الدينار (مقابل الدولار)</label><input type="number" id="dinarPrice" step="any" oninput="saveInputs();checkLoss();"></div>
+        <div class="input-group"><label for="sellKwd">🏷️ سعر البيع النهائي (KWD)</label><input type="number" id="sellKwd" step="any" oninput="saveInputs();checkLoss();"></div>
         <div class="input-group">
-            <label>المبلغ (الكمية)</label>
+            <label for="totalAmount">📦 المبلغ (الكمية)</label>
             <input type="number" id="totalAmount" oninput="saveInputs();syncPreset();updateUsdtConvert()">
             <div class="presets-wrap">
                 <button type="button" class="preset-btn" onclick="setPreset(50)">50</button>
@@ -1529,27 +1605,39 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <button class="btn-save" id="saveBtn" onclick="saveToHistory()">حفظ في السجل 💾</button>
         </div>
         <div id="quickResult" class="results-box" style="display:none;">
-            <div>السعر الأساسي: <span id="basePriceLabel" style="color:#00C2FF;text-shadow:0 0 6px rgba(0,194,255,0.4);"></span></div>
-            <div class="quote-box">
-                <div class="quote-title">أبلّغ بكام؟ (المكسب في الألف)</div>
+            <section class="sec sec-quote">
+                <div class="sec-head"><span class="sec-ic">🏷️</span>أبلّغ بكام؟<small>المكسب في الألف</small></div>
+                <div class="kv"><span>السعر الأساسي</span><span id="basePriceLabel"></span></div>
                 <div class="quote-list" id="quoteList"></div>
-            </div>
-            <div class="needs-sell" style="margin-top:10px;">صافي ربح الوحدة: <span id="netProfitLabel" class="profit-pos"></span></div>
-            <div class="needs-sell" style="margin-top:10px;border-top:1px dashed rgba(0,194,255,0.15);padding-top:10px;">
-                صافي الربح الكلي بالدينار:
-                <span id="netTotalLabel" style="font-weight:bold;font-size:17px;"></span>
-                <div style="margin-top:10px;">صافي الربح الكلي بالجنيه:
-                <span id="netTotalEgpLabel" style="font-weight:bold;font-size:17px;"></span></div>
-                <div style="margin-top:10px;">صافي الربح الكلي بالـ <bdi>USDT</bdi>:&rlm;
-                <span id="netTotalUsdtLabel" style="font-weight:bold;font-size:17px;"></span></div>
-            </div>
-            <div class="deal-msg needs-sell">
-                <div class="deal-msg-text" id="dealMsgText"></div>
-                <button type="button" class="btn-export" id="dealMsgBtn" onclick="sendDealMessage()">📲 إرسال على واتساب</button>
-            </div>
+            </section>
+            <section class="sec sec-gain needs-sell">
+                <div class="sec-head"><span class="sec-ic">💰</span>صافي الربح</div>
+                <div class="kv main"><span>🇰🇼 بالدينار</span><span id="netTotalLabel"></span></div>
+                <div class="kv"><span>🇪🇬 بالجنيه</span><span id="netTotalEgpLabel"></span></div>
+                <div class="kv"><span>🪙 بالـ <bdi>USDT</bdi></span><span id="netTotalUsdtLabel"></span></div>
+                <div class="kv"><span>📦 ربح الوحدة</span><span id="netProfitLabel" class="profit-pos"></span></div>
+            </section>
+            <section class="sec sec-wa needs-sell" id="sendSec">
+                <div class="sec-head"><span class="sec-ic">📲</span>إرسال على واتساب</div>
+                <div class="wa-bubble">
+                    <div class="wa-img" id="waImg" hidden>
+                        <img id="waImgEl" alt="صورة التنفيذ، اضغط لاختيار الشخص" onclick="toggleWaPeople(true)">
+                        <button type="button" class="wa-x" onclick="clearWaImage()" aria-label="شيل الصورة">✕</button>
+                        <span class="wa-size" id="waSize"></span>
+                    </div>
+                    <div class="deal-msg-text" id="dealMsgText"></div>
+                </div>
+                <label class="wa-pick" id="waPick"><input type="file" id="waFileInput" accept="image/*" onchange="pickWaImage(this)"><span id="waPickTxt">📷 ضيف صورة التنفيذ</span></label>
+                <button type="button" id="dealMsgBtn" onclick="toggleWaPeople()" aria-expanded="false" aria-controls="waPeople">✅ تم التنفيذ، اختار الشخص</button>
+                <div class="wa-people" id="waPeople" hidden>
+                    <div class="wa-people-head"><span id="waPeopleTitle">تبعت لمين؟</span><button type="button" class="wa-edit" id="waEditBtn" onclick="toggleWaEdit()">✏️ تعديل</button></div>
+                    <div class="wa-grid" id="waGrid"></div>
+                    <div class="wa-hint" id="waHint"></div>
+                </div>
+            </section>
         </div>
-        <div class="tools-box" id="toolsBox">
-            <div class="tools-title">💵 تأثير حركة الدولار</div>
+        <div class="tools-box sec sec-usd" id="toolsBox">
+            <div class="sec-head"><span class="sec-ic">💵</span>تأثير حركة الدولار</div>
             <div class="tool-item">
                 <label for="toolQirsh">الدولار اتغيّر كام قرش؟</label>
                 <div class="qirsh-row">
@@ -1583,7 +1671,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
     </div>
 
     <div class="history-container">
-        <h3>سجل المعاملات المجمع يومياً 📑</h3>
+        <h3>📑 سجل المعاملات المجمع يومياً</h3>
         <div class="search-bar">
             <input type="text" id="searchInput" placeholder="🔍 بحث بالتاريخ أو المبلغ أو الملاحظة..." oninput="displayHistory()">
         </div>
@@ -1619,6 +1707,21 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div id="worstDaysSection" style="display:none;margin-top:16px;">
             <div class="stats-alltime-title">أقل 10 أيام ربحاً خلال الشهر الحالي</div>
             <div id="worstDaysList"></div>
+        </div>
+    </div>
+
+    <!-- أشخاص الواتساب -->
+    <div class="modal-overlay" id="waModal">
+        <div class="modal-box">
+            <h3 id="waModalTitle">👤 شخص جديد</h3>
+            <label for="waName">الاسم</label><input type="text" id="waName" maxlength="24" autocomplete="off" placeholder="مثال: محمد">
+            <label for="waPhone">رقم الواتساب</label><input type="tel" id="waPhone" dir="ltr" inputmode="tel" autocomplete="off" placeholder="+965 5xxx xxxx" oninput="previewWaPhone()">
+            <div id="waPhoneHint"></div>
+            <div class="modal-actions">
+                <button class="btn-confirm-edit" onclick="saveWaPerson()">حفظ ✅</button>
+                <button class="btn-cancel-edit" onclick="closeWaModal()">إلغاء</button>
+            </div>
+            <button type="button" class="btn-clear" id="waDelBtn" onclick="deleteWaPerson()">🗑️ حذف الشخص</button>
         </div>
     </div>
 
@@ -2341,11 +2444,162 @@ function renderDealMessage(){
     const m=buildDealMessage();
     t.textContent=m||'اكتب سعر البيع والمبلغ عشان الرسالة تجهز';
     b.disabled=!m;
+    if(!m)toggleWaPeople(false);
+    // الصورة اتبعتت خلاص والصفقة اتغيرت: نشيلها عشان ما تروحش مع صفقة تانية
+    if(waSharedFor&&m!==waSharedFor)clearWaImage();
 }
-/* يفتح واتساب والرسالة مكتوبة، والمستخدم يختار المحادثة ويبعت بنفسه */
-function sendDealMessage(){
-    const m=buildDealMessage();
-    if(m)window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
+
+/* ══ إرسال واتساب: صورة مضغوطة + رسالة الصفقة لشخص من 6 ══
+   رابط wa.me بيفتح محادثة رقم معيّن بالنص بس، فالصورة بتتبعت من قايمة المشاركة. */
+const WA_KEY='waContacts',WA_MAX=6;
+let waFile=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const canShareWaFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));}catch(e){return false;}};
+const waSizeTxt=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+/* يصغّر الأبعاد الأول، وبعدها ينزل بالجودة بالتدريج لحد ما الحجم يبقى صغير والكلام لسه مقروء */
+async function compressWaImage(file){
+    const url=URL.createObjectURL(file);
+    try{
+        const img=new Image();img.src=url;await img.decode();
+        const w=img.naturalWidth,h=img.naturalHeight,LIMIT=230*1024;
+        let k=Math.min(1,1280/Math.min(w,h),2000/Math.max(w,h)),best=null;
+        for(let round=0;round<3;round++,k*=.85){
+            const c=document.createElement('canvas');
+            c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+            const x=c.getContext('2d');
+            x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height); // خلفية بيضا للصور الشفافة
+            x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+            x.drawImage(img,0,0,c.width,c.height);
+            for(const q of [.82,.74,.66,.58]){
+                const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+                if(!b)throw new Error('encode');
+                if(!best||b.size<best.size)best=b;
+                if(b.size<=LIMIT)break;
+            }
+            c.width=c.height=0;
+            if(best.size<=LIMIT)break;
+        }
+        // لو الأصل أصغر أصلاً نسيبه زي ما هو
+        if(file.size<=best.size&&/^image\/(jpeg|png)$/.test(file.type))return new File([file],file.type==='image/png'?'receipt.png':'receipt.jpg',{type:file.type});
+        return new File([best],'receipt.jpg',{type:'image/jpeg'});
+    }finally{URL.revokeObjectURL(url);}
+}
+async function pickWaImage(input){
+    const f=input.files&&input.files[0];input.value='';
+    if(!f)return;
+    const job=++waJob,txt=document.getElementById('waPickTxt');
+    txt.textContent='⏳ بضغط الصورة...';
+    try{
+        const out=await compressWaImage(f);
+        if(job!==waJob)return;
+        if(waUrl)URL.revokeObjectURL(waUrl);
+        waFile=out;waUrl=URL.createObjectURL(out);waSharedFor='';
+        document.getElementById('waImgEl').src=waUrl;
+        document.getElementById('waSize').innerHTML=out.size<f.size?`كانت <bdi>${waSizeTxt(f.size)}</bdi>، بقت <bdi>${waSizeTxt(out.size)}</bdi>`:`<bdi>${waSizeTxt(out.size)}</bdi>`;
+        document.getElementById('waImg').hidden=false;
+    }catch(e){
+        if(job===waJob)showAppAlert('الصورة دي ما اتفتحتش. جرّب صورة تانية أو خد لها سكرين شوت.');
+    }
+    if(job===waJob){txt.textContent=waFile?'🔄 غيّر الصورة':'📷 ضيف صورة التنفيذ';renderWaPeople();}
+}
+function clearWaImage(){
+    waJob++;waFile=null;waSharedFor='';
+    if(waUrl)URL.revokeObjectURL(waUrl);waUrl='';
+    document.getElementById('waImg').hidden=true;
+    document.getElementById('waImgEl').removeAttribute('src');
+    document.getElementById('waPickTxt').textContent='📷 ضيف صورة التنفيذ';
+    renderWaPeople();
+}
+
+/* الأشخاص: متخزنين على الجهاز ده بس */
+function getWaPeople(){const l=safeJSON(lsGet(WA_KEY),[]);return Array.isArray(l)?l.filter(p=>p&&p.name&&p.phone).slice(0,WA_MAX):[];}
+/* يحوّل الرقم للصيغة الدولية: مصري 01x، كويتي 8 أرقام، أو أي رقم بكود الدولة */
+function normWaPhone(v){
+    let t=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,'');
+    const intl=/^(\+|00)/.test(t);
+    t=t.replace(/\D/g,'');if(intl)t=t.replace(/^00/,'');
+    if(/^200?1[0125]\d{8}$/.test(t))return '20'+t.slice(-10);
+    if(/^965[4-9]\d{7}$/.test(t))return t;
+    if(/^(20|965)/.test(t)&&intl)return null;
+    if(!intl&&/^0?1[0125]\d{8}$/.test(t))return '20'+t.slice(-10);
+    if(!intl&&/^[4-9]\d{7}$/.test(t))return '965'+t;
+    return /^[1-9]\d{9,14}$/.test(t)?t:null;
+}
+function previewWaPhone(){
+    const v=document.getElementById('waPhone').value,h=document.getElementById('waPhoneHint'),p=normWaPhone(v);
+    h.className=v.trim()&&!p?'bad':'';
+    h.innerHTML=!v.trim()?'':p?(p.startsWith('20')?'🇪🇬 ':p.startsWith('965')?'🇰🇼 ':'🌍 ')+'<bdi dir="ltr">+'+p+'</bdi>':'الرقم ناقص أو محتاج كود الدولة';
+}
+function toggleWaPeople(on){
+    const box=document.getElementById('waPeople'),btn=document.getElementById('dealMsgBtn');
+    if(on===undefined)on=box.hidden;
+    if(on&&!buildDealMessage())on=false;
+    box.hidden=!on;btn.setAttribute('aria-expanded',on);
+    if(on){waEditing=false;renderWaPeople();box.scrollIntoView({block:'nearest',behavior:'smooth'});}
+}
+function toggleWaEdit(){waEditing=!waEditing;renderWaPeople();}
+function renderWaPeople(){
+    const l=getWaPeople(),g=document.getElementById('waGrid');
+    if(!l.length)waEditing=false;
+    g.classList.toggle('editing',waEditing);
+    g.innerHTML=l.map(p=>`<button type="button" onclick="${waEditing?'openWaModal':'sendToPerson'}('${escHtml(String(p.id))}')"><b>${escHtml(p.name)}</b><small><bdi dir="ltr">…${escHtml(p.phone.slice(-4))}</bdi></small></button>`).join('')
+        +(l.length<WA_MAX?'<button type="button" class="add" onclick="openWaModal()">➕ ضيف شخص</button>':'');
+    document.getElementById('waEditBtn').hidden=!l.length;
+    document.getElementById('waEditBtn').textContent=waEditing?'✔️ خلصت':'✏️ تعديل';
+    document.getElementById('waPeopleTitle').textContent=waEditing?'اضغط على اللي عايز تعدّله':'تبعت لمين؟';
+    document.getElementById('waHint').textContent=waEditing?'':!l.length?'ضيف لحد 6 أشخاص بأرقامهم، وهيفضلوا محفوظين على الجهاز ده.'
+        :!waFile?'هيفتح محادثته والرسالة مكتوبة، ناقص تدوس إرسال.'
+        :isIOS()?'هتفتح قايمة المشاركة: اختار واتساب، وبعدها اسمه. الرسالة هتتنسخ، الصقها تحت الصورة.'
+        :canShareWaFile(waFile)?'هتفتح قايمة المشاركة: اختار واتساب، وبعدها اسمه. الصورة والرسالة هيكونوا جاهزين.'
+        :'الصورة هتنزل على الجهاز وهتفتح محادثته، ارفقها بنفسك.';
+}
+function openWaModal(id){
+    const p=id?getWaPeople().find(x=>String(x.id)===String(id)):null;
+    waEditId=p?String(p.id):null;
+    document.getElementById('waModalTitle').textContent=p?'✏️ تعديل الشخص':'👤 شخص جديد';
+    document.getElementById('waName').value=p?p.name:'';
+    document.getElementById('waPhone').value=p?'+'+p.phone:'';
+    document.getElementById('waDelBtn').hidden=!p;
+    previewWaPhone();
+    document.getElementById('waModal').classList.add('active');
+}
+function closeWaModal(){document.getElementById('waModal').classList.remove('active');waEditId=null;}
+function saveWaPerson(){
+    const name=document.getElementById('waName').value.trim(),phone=normWaPhone(document.getElementById('waPhone').value);
+    if(!name){showAppAlert('اكتب الاسم');return;}
+    if(!phone){showAppAlert('الرقم مش مظبوط. اكتبه بكود الدولة، زي +965 أو +20');return;}
+    const l=getWaPeople(),same=l.find(p=>p.phone===phone&&String(p.id)!==waEditId);
+    if(same){showAppAlert('الرقم ده متسجل باسم '+same.name);return;}
+    const cur=l.find(p=>String(p.id)===waEditId);
+    if(cur){cur.name=name;cur.phone=phone;}
+    else if(l.length<WA_MAX)l.push({id:String(Date.now()),name,phone});
+    lsSet(WA_KEY,JSON.stringify(l));
+    closeWaModal();renderWaPeople();
+}
+async function deleteWaPerson(){
+    const id=waEditId,p=getWaPeople().find(x=>String(x.id)===id);
+    if(!p||!await showAppConfirm('تحذف '+p.name+' من القايمة؟'))return;
+    lsSet(WA_KEY,JSON.stringify(getWaPeople().filter(x=>String(x.id)!==id)));
+    closeWaModal();renderWaPeople();
+}
+async function sendToPerson(id){
+    const p=getWaPeople().find(x=>String(x.id)===String(id)),m=buildDealMessage();
+    if(!p||!m)return;
+    const chat=()=>window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent(m),'_blank','noopener');
+    if(!waFile){chat();return;}
+    const f=waFile;
+    if(canShareWaFile(f)){
+        const data={files:[f]};
+        if(isIOS()){try{navigator.clipboard.writeText(m).catch(()=>{});}catch(e){}} // الآيفون ما بيبعتش النص مع الصورة
+        else data.text=m;
+        showCloudToast('اختار واتساب، وبعدها '+p.name);
+        try{await navigator.share(data);if(waFile===f)waSharedFor=m;}
+        catch(e){if(e.name!=='AbortError')showAppAlert('المشاركة ما فتحتش. جرّب تاني.');}
+        return;
+    }
+    const a=document.createElement('a');a.href=waUrl;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    waSharedFor=m;chat();
 }
 
 /* ══ أبلّغ بكام، وتأثير حركة الدولار ══ */
