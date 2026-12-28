@@ -1540,9 +1540,8 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 .wa-people-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px;color:rgba(226,240,232,.92);}
 #p1 .wa-edit{flex:none;padding:8px 10px;border:0;background:none;color:#A9F0C4;font-size:13px;box-shadow:none;}
 .wa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-#p1 .wa-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:78px;padding:10px 4px;border-radius:12px;border:1px solid rgba(var(--ac),.4);background:rgba(var(--ac),.1);color:#fff;text-transform:none;}
+#p1 .wa-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:64px;padding:10px 4px;border-radius:12px;border:1px solid rgba(var(--ac),.4);background:rgba(var(--ac),.1);color:#fff;text-transform:none;}
 #p1 .wa-grid button b{max-width:100%;font-size:14.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;}
-#p1 .wa-grid button small{font-size:11.5px;font-weight:400;color:rgba(190,240,210,.8);}
 #p1 .wa-grid button.add{border-style:dashed;background:none;color:#A9F0C4;font-size:13px;font-weight:600;}
 #p1 .wa-grid.editing button:not(.add){border-color:#FFC24B;background:rgba(255,194,75,.1);}
 .wa-hint{margin-top:10px;font-size:12.5px;line-height:1.7;color:rgba(205,232,216,.8);}
@@ -2559,7 +2558,7 @@ function renderWaPeople(){
     const l=getWaPeople(),g=document.getElementById('waGrid');
     if(!l.length)waEditing=false;
     g.classList.toggle('editing',waEditing);
-    g.innerHTML=l.map(p=>`<button type="button" onclick="${waEditing?'openWaModal':'sendToPerson'}('${escHtml(String(p.id))}')"><b>${escHtml(p.name)}</b><small><bdi dir="ltr">…${escHtml(p.phone.slice(-4))}</bdi></small></button>`).join('')
+    g.innerHTML=l.map(p=>`<button type="button" onclick="${waEditing?'openWaModal':'sendToPerson'}('${escHtml(String(p.id))}')"><b>${escHtml(p.name)}</b></button>`).join('')
         +(l.length<WA_MAX?'<button type="button" class="add" onclick="openWaModal()">➕ ضيف شخص</button>':'');
     document.getElementById('waEditBtn').hidden=!l.length;
     document.getElementById('waEditBtn').textContent=waEditing?'✔️ خلصت':'✏️ تعديل';
