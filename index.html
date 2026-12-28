@@ -1536,8 +1536,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 label.wa-pick{margin-bottom:0;font-size:14px;font-weight:600;color:#A9F0C4;}
 .wa-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
 .wa-pick:focus-within{outline:2px solid rgb(var(--ac));outline-offset:2px;}
-#p1 #dealMsgBtn{width:100%;margin-top:10px;border:0;background:#25D366;color:#04261A;font-size:15.5px;}
-#p1 #dealMsgBtn:disabled{opacity:.4;cursor:default;box-shadow:none;}
 .wa-people{margin-top:14px;}
 .wa-people-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:14px;color:rgba(226,240,232,.92);}
 #p1 .wa-edit{flex:none;padding:8px 10px;border:0;background:none;color:#A9F0C4;font-size:13px;box-shadow:none;}
@@ -1626,15 +1624,14 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 <div class="sec-head"><span class="sec-ic">📲</span>إرسال على واتساب</div>
                 <div class="wa-bubble">
                     <div class="wa-img" id="waImg" hidden>
-                        <img id="waImgEl" alt="صورة التنفيذ، اضغط لاختيار الشخص" onclick="toggleWaPeople(true)">
+                        <img id="waImgEl" alt="صورة التنفيذ، اضغط لتغييرها" onclick="document.getElementById('waFileInput').click()">
                         <button type="button" class="wa-x" onclick="clearWaImage()" aria-label="شيل الصورة">✕</button>
                         <span class="wa-size" id="waSize"></span>
                     </div>
                     <div class="deal-msg-text" id="dealMsgText"></div>
                 </div>
                 <label class="wa-pick" id="waPick"><input type="file" id="waFileInput" accept="image/*" onchange="pickWaImage(this)"><span id="waPickTxt">📷 ضيف صورة التنفيذ</span></label>
-                <button type="button" id="dealMsgBtn" onclick="toggleWaPeople()" aria-expanded="false" aria-controls="waPeople">✅ تم التنفيذ، اختار الشخص</button>
-                <div class="wa-people" id="waPeople" hidden>
+                <div class="wa-people" id="waPeople">
                     <div class="wa-people-head"><span id="waPeopleTitle">تبعت لمين؟</span><button type="button" class="wa-edit" id="waEditBtn" onclick="toggleWaEdit()">✏️ تعديل</button></div>
                     <div class="wa-grid" id="waGrid"></div>
                     <div class="wa-hint" id="waHint"></div>
@@ -2449,12 +2446,12 @@ function buildDealMessage(){
     return 'المبلغ: '+n(amount,3)+' الف\nالسعر: '+price+' د.ك\nالمطلوب: '+n(due,3)+' د.ك';
 }
 function renderDealMessage(){
-    const t=document.getElementById('dealMsgText'),b=document.getElementById('dealMsgBtn');
-    if(!t||!b)return;
+    const t=document.getElementById('dealMsgText');
+    if(!t)return;
     const m=buildDealMessage();
     t.textContent=m||'اكتب سعر البيع والمبلغ عشان الرسالة تجهز';
-    b.disabled=!m;
-    if(!m)toggleWaPeople(false);
+    document.getElementById('waPeople').hidden=!m;
+    renderWaPeople();
     // الصورة اتبعتت خلاص والصفقة اتغيرت: نشيلها عشان ما تروحش مع صفقة تانية
     if(waSharedFor&&m!==waSharedFor)clearWaImage();
 }
@@ -2526,7 +2523,7 @@ async function pickWaImage(input){
     }catch(e){
         if(job===waJob)showAppAlert('الصورة دي ما اتفتحتش. جرّب صورة تانية أو خد لها سكرين شوت.');
     }
-    if(job===waJob){txt.textContent=waFile?'🔄 غيّر الصورة':'📷 ضيف صورة التنفيذ';renderWaPeople();}
+    if(job===waJob){txt.textContent='📷 ضيف صورة التنفيذ';document.getElementById('waPick').hidden=!!waFile;renderWaPeople();}
 }
 function clearWaImage(){
     waJob++;waFile=waPng=waNext=null;waSharedFor='';
@@ -2534,6 +2531,7 @@ function clearWaImage(){
     document.getElementById('waImg').hidden=true;
     document.getElementById('waImgEl').removeAttribute('src');
     document.getElementById('waPickTxt').textContent='📷 ضيف صورة التنفيذ';
+    document.getElementById('waPick').hidden=false;
     renderWaPeople();
 }
 
@@ -2555,13 +2553,6 @@ function previewWaPhone(){
     const v=document.getElementById('waPhone').value,h=document.getElementById('waPhoneHint'),p=normWaPhone(v);
     h.className=v.trim()&&!p?'bad':'';
     h.innerHTML=!v.trim()?'':p?(p.startsWith('20')?'🇪🇬 ':p.startsWith('965')?'🇰🇼 ':'🌍 ')+'<bdi dir="ltr">+'+p+'</bdi>':'الرقم ناقص أو محتاج كود الدولة';
-}
-function toggleWaPeople(on){
-    const box=document.getElementById('waPeople'),btn=document.getElementById('dealMsgBtn');
-    if(on===undefined)on=box.hidden;
-    if(on&&!buildDealMessage())on=false;
-    box.hidden=!on;btn.setAttribute('aria-expanded',on);
-    if(on){waEditing=false;renderWaPeople();box.scrollIntoView({block:'nearest',behavior:'smooth'});}
 }
 function toggleWaEdit(){waEditing=!waEditing;renderWaPeople();}
 function renderWaPeople(){
