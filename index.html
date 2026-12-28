@@ -1506,6 +1506,13 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 .quote-list span{color:rgba(214,204,255,.9);}
 #p1 .sec-usd .tool-item{padding:0;}
 #p1 .sec-usd .tool-item label{color:rgba(255,214,176,.92);}
+#p1 .fee-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:-4px 0 10px;}
+#p1 .fee-top label{margin-bottom:0;}
+.fee-field{flex:0 0 44%;min-width:0;}
+#p1 .fee-field label{display:block;margin-bottom:6px;}
+#p1 .fee-field input{width:100%;}
+.fee-title{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,154,60,.25);font-size:13.5px;font-weight:600;color:rgba(255,214,176,.95);}
+#p1 .qirsh-grid b.main{color:#FF9A3C;}
 #p1 .sec-usd input{border-color:rgba(var(--ac),.32);background:rgba(var(--ac),.05);}
 #p1 .sec-usd input:focus{border-color:rgb(var(--ac));box-shadow:0 0 12px rgba(var(--ac),.35);}
 #p1 .qirsh-row button{border-color:rgba(var(--ac),.24);color:rgba(255,222,192,.8);}
@@ -1646,13 +1653,20 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         <div class="tools-box sec sec-usd" id="toolsBox">
             <div class="sec-head"><span class="sec-ic">💵</span>تأثير حركة الدولار</div>
             <div class="tool-item">
-                <label for="toolQirsh">الدولار اتغيّر كام قرش؟</label>
+                <div class="fee-top">
+                    <label for="toolQirsh">الدولار اتغيّر كام قرش؟</label>
+                    <div class="fee-field">
+                        <label for="toolFee">➖ خصم رسوم (جنيه)</label>
+                        <input type="number" inputmode="decimal" id="toolFee" step="any" min="0" placeholder="مثال: 20" oninput="renderDealTools()">
+                    </div>
+                </div>
                 <div class="qirsh-row">
                     <input type="number" inputmode="decimal" id="toolQirsh" step="any" min="0" placeholder="مثال: 15" oninput="renderDealTools()">
                     <button type="button" class="on" data-dir="-1" aria-pressed="true" onclick="setQirshDir(-1)">نزل ▼</button>
                     <button type="button" data-dir="1" aria-pressed="false" onclick="setQirshDir(1)">زاد ▲</button>
                 </div>
                 <div id="toolQirshOut"></div>
+                <div id="toolFeeOut"></div>
             </div>
         </div>
         <div class="sheikh-card" id="sheikhCard">
@@ -1960,13 +1974,25 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         </div>
 
         <!-- إعداد إظهار/إخفاء تقرير الأرباح الشهرية -->
-        <div class="auto-profit-setting-bar active-mode" id="settingMonthlyGainsVisBar" style="margin-top:0;margin-bottom:20px;">
+        <div class="auto-profit-setting-bar active-mode" id="settingMonthlyGainsVisBar" style="margin-top:0;margin-bottom:12px;">
             <div class="auto-profit-info">
                 <div class="auto-profit-title">📅 إظهار تقرير الأرباح الشهرية</div>
                 <div class="auto-profit-sub" id="settingMonthlyGainsVisText">ظاهر حالياً ✅ في صفحة Capital Tracker</div>
             </div>
             <label class="switch-toggle" title="إظهار أو إخفاء تقرير الأرباح الشهرية">
                 <input type="checkbox" id="cfgShowMonthlyGains" checked onchange="toggleSectionVisibility('monthly', this.checked)">
+                <span class="switch-slider"></span>
+            </label>
+        </div>
+
+        <!-- إعداد إظهار/إخفاء قسم واتساب -->
+        <div class="auto-profit-setting-bar active-mode" id="settingWaVisBar" style="margin-top:0;margin-bottom:20px;">
+            <div class="auto-profit-info">
+                <div class="auto-profit-title">📲 إظهار قسم الإرسال على واتساب</div>
+                <div class="auto-profit-sub" id="settingWaVisText">ظاهر حالياً ✅ في صفحة التحويل</div>
+            </div>
+            <label class="switch-toggle" title="إظهار أو إخفاء قسم الإرسال على واتساب">
+                <input type="checkbox" id="cfgShowWa" checked onchange="toggleSectionVisibility('whatsapp', this.checked)">
                 <span class="switch-slider"></span>
             </label>
         </div>
@@ -2601,6 +2627,25 @@ function renderDealTools(){
             +'</div>';
     }
     el('toolQirshOut').innerHTML=out;
+
+    // خصم الرسوم: نفس الـ USDT اتباع بس وصل جنيه أقل، يبقى سعر الدولار الفعلي = السعر × (المبلغ − الرسوم) ÷ المبلغ
+    const fee=v('toolFee'),total=(d.amount||0)*1000;let fo='';
+    if(fee>0){
+        if(d.base===null)fo='<div class="tool-out">اكتب سعر الدولار وسعر شراء الدينار فوق الأول</div>';
+        else if(!total)fo='<div class="tool-out">اكتب المبلغ (الكمية) فوق عشان نوزّع الرسوم عليه</div>';
+        else if(fee>=total)fo='<div class="tool-out">الرسوم أكبر من المبلغ، راجع الرقم</div>';
+        else{
+            const eu=d.usd*(total-fee)/total,eb=(1000/eu)*d.dinar;
+            const cell=(t,val,k)=>'<div>'+t+'<b class="'+(k||'')+'"><bdi>'+val+'</bdi></b></div>';
+            fo='<div class="fee-title">بعد خصم '+n(fee)+' جنيه رسوم</div><div class="qirsh-grid">'
+                +cell('كأنك بايع الدولار بـ',eu.toFixed(3),'main')
+                +cell('السعر نقص',n((d.usd-eu)*100,2)+' قرش','up')
+                +cell('تكلفة الألف زادت',n((eb-d.base)*1000,1)+' فلس','up')
+                +(d.sell?cell('ربحك بعد الرسوم',((d.sell-eb)*d.amount).toFixed(2)+' دينار',d.sell>=eb?'down':'up'):cell('التكلفة الجديدة',eb.toFixed(3)))
+                +'</div>';
+        }
+    }
+    el('toolFeeOut').innerHTML=fo;
 
 }
 
@@ -3731,6 +3776,8 @@ function mgToggleAll(){
 const ZAKAT_STATE_KEY = 'zakatCalculatorState_v1';
 const SHOW_ZAKAT_CALC_KEY = 'showZakatCalculatorSection_v1';
 const SHOW_MONTHLY_GAINS_KEY = 'showMonthlyGainsReport_v1';
+const SHOW_WA_KEY = 'showWhatsappSection_v1';
+function isWaVisible() { return lsGet(SHOW_WA_KEY) !== 'false'; }
 function isMonthlyGainsVisible() {
     const val = lsGet(SHOW_MONTHLY_GAINS_KEY);
     return val === null ? true : val === 'true';
@@ -3770,6 +3817,14 @@ function applySectionsVisibilityUI() {
         txtMonthly.textContent = showMonthly ? 'ظاهر حالياً ✅ في صفحة Capital Tracker' : 'مخفي حالياً 👁️‍🗨️ من صفحة Capital Tracker';
         txtMonthly.style.color = showMonthly ? 'var(--green)' : 'rgba(245,247,255,0.5)';
     }
+
+    const showWa = isWaVisible();
+    document.getElementById('sendSec').style.display = showWa ? '' : 'none';
+    document.getElementById('cfgShowWa').checked = showWa;
+    document.getElementById('settingWaVisBar').classList.toggle('active-mode', showWa);
+    const txtWa = document.getElementById('settingWaVisText');
+    txtWa.textContent = showWa ? 'ظاهر حالياً ✅ في صفحة التحويل' : 'مخفي حالياً 👁️‍🗨️ من صفحة التحويل';
+    txtWa.style.color = showWa ? 'var(--green)' : 'rgba(245,247,255,0.5)';
 }
 function toggleSectionVisibility(section, isVisible) {
     const v = Boolean(isVisible);
@@ -3783,6 +3838,9 @@ function toggleSectionVisibility(section, isVisible) {
         if (typeof showCloudToast === 'function') {
             showCloudToast(v ? '📅✅ تم إظهار تقرير الأرباح الشهرية' : '📅👁️‍🗨️ تم إخفاء تقرير الأرباح الشهرية');
         }
+    } else if (section === 'whatsapp') {
+        lsSet(SHOW_WA_KEY, v ? 'true' : 'false');
+        showCloudToast(v ? '📲✅ تم إظهار قسم واتساب' : '📲👁️‍🗨️ تم إخفاء قسم واتساب');
     }
     applySectionsVisibilityUI();
     markLocalModified(false);
@@ -4033,7 +4091,8 @@ function buildBackupPayload() {
             amount: lsGet('amount') || '',
             exchangeBadgeUrl: getExchangeBadgeUrl(),
             showZakatCalc: isZakatCalcVisible() ? 'true' : 'false',
-            showMonthlyGains: isMonthlyGainsVisible() ? 'true' : 'false'
+            showMonthlyGains: isMonthlyGainsVisible() ? 'true' : 'false',
+            showWhatsapp: isWaVisible() ? 'true' : 'false'
         };
     }
     return payload;
@@ -4300,6 +4359,7 @@ async function applyRestoredPayload(payload, sourceName, silentAuto = false) {
         if (payload.inputs.exchangeBadgeUrl) lsSet(EXCHANGE_BADGE_URL_KEY, payload.inputs.exchangeBadgeUrl);
         if (payload.inputs.showZakatCalc !== undefined) lsSet(SHOW_ZAKAT_CALC_KEY, String(payload.inputs.showZakatCalc));
         if (payload.inputs.showMonthlyGains !== undefined) lsSet(SHOW_MONTHLY_GAINS_KEY, String(payload.inputs.showMonthlyGains));
+        if (payload.inputs.showWhatsapp !== undefined) lsSet(SHOW_WA_KEY, String(payload.inputs.showWhatsapp));
         applySectionsVisibilityUI();
         loadInputs();
         syncExchangeBadgeHref();
