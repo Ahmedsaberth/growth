@@ -1548,7 +1548,10 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 .wa-grid button.add{border-style:dashed;background:none;color:#A9F0C4;font-size:13px;font-weight:600;}
 #p1 .wa-grid.editing button:not(.add){border-color:#FFC24B;background:rgba(255,194,75,.1);}
 .wa-hint{margin-top:10px;font-size:12.5px;line-height:1.7;color:rgba(205,232,216,.8);}
-#p1 .wa-share{display:block;width:100%;margin-top:8px;padding:12px 6px;border:1px solid rgba(var(--ac),.3);}
+.wa-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+#p1 .wa-modes button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 4px;border:1px solid rgba(var(--ac),.25);background:none;color:rgba(205,232,216,.8);font-size:13px;box-shadow:none;}
+#p1 .wa-modes button.on{border-color:rgb(var(--ac));background:rgba(var(--ac),.16);color:#fff;}
+.wa-modes small{font-size:11.5px;font-weight:400;opacity:.85;}
 #waPhoneHint{min-height:20px;margin:-6px 0 10px;font-size:13px;color:rgba(214,226,250,.8);}
 #waPhoneHint.bad{color:#FFB08A;}
 </style>
@@ -1634,7 +1637,10 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                     <div class="wa-people-head"><span id="waPeopleTitle">تبعت لمين؟</span><button type="button" class="wa-edit" id="waEditBtn" onclick="toggleWaEdit()">✏️ تعديل</button></div>
                     <div class="wa-grid" id="waGrid"></div>
                     <div class="wa-hint" id="waHint"></div>
-                    <button type="button" class="wa-edit wa-share" id="waShareBtn" onclick="shareWaImage()" hidden>📤 أو ابعتهم مع بعض واختار الاسم من واتساب</button>
+                    <div class="wa-modes" id="waModes" hidden>
+                        <button type="button" data-m="share" onclick="setWaMode('share')">📤 الصورة جاهزة<small>تختار اسمه من واتساب</small></button>
+                        <button type="button" data-m="chat" onclick="setWaMode('chat')">💬 محادثته على طول<small>تلصق الصورة بنفسك</small></button>
+                    </div>
                 </div>
             </section>
         </div>
@@ -2454,6 +2460,9 @@ function renderDealMessage(){
 /* ══ إرسال واتساب: صورة مضغوطة + رسالة الصفقة لشخص من 6 ══
    رابط wa.me بيفتح محادثة رقم معيّن بالنص بس، فالصورة بتتبعت من قايمة المشاركة. */
 const WA_KEY='waContacts',WA_MAX=6;
+const WA_MODE_KEY='waSendMode';
+const waUseShare=()=>!!waFile&&canShareWaFile(waFile)&&lsGet(WA_MODE_KEY)!=='chat';
+function setWaMode(m){lsSet(WA_MODE_KEY,m);renderWaPeople();}
 let waFile=null,waPng=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const canShareWaFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));}catch(e){return false;}};
@@ -2564,8 +2573,10 @@ function renderWaPeople(){
     document.getElementById('waPeopleTitle').textContent=waEditing?'اضغط على اللي عايز تعدّله':'تبعت لمين؟';
     document.getElementById('waHint').textContent=waEditing?'':!l.length?'ضيف لحد 6 أشخاص بأرقامهم، وهيفضلوا محفوظين على الجهاز ده.'
         :!waFile?'هيفتح محادثته والرسالة مكتوبة، ناقص تدوس إرسال.'
+        :waUseShare()?'1. اختار واتساب وبعدها اسمه، وابعت الصورة. 2. النص منسوخ: الصقه في المحادثة وابعته وراها.'
         :'هيفتح محادثته والرسالة مكتوبة، والصورة منسوخة: اضغط مطوّل في خانة الكتابة واختار "لصق"، وابعت.';
-    document.getElementById('waShareBtn').hidden=waEditing||!waFile||!canShareWaFile(waFile);
+    document.getElementById('waModes').hidden=waEditing||!l.length||!waFile||!canShareWaFile(waFile);
+    document.querySelectorAll('#waModes button').forEach(b=>{const on=(b.dataset.m==='share')===waUseShare();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
 }
 function openWaModal(id){
     const p=id?getWaPeople().find(x=>String(x.id)===String(id)):null;
@@ -2600,6 +2611,7 @@ async function deleteWaPerson(){
 async function sendToPerson(id){
     const p=getWaPeople().find(x=>String(x.id)===String(id)),m=buildDealMessage();
     if(!p||!m)return;
+    if(waUseShare()){await shareWaImage(p,m);return;}
     if(waFile){
         let copied=false;
         try{await navigator.clipboard.write([new ClipboardItem({'image/png':waPng})]);copied=true;}catch(e){}
@@ -2608,14 +2620,13 @@ async function sendToPerson(id){
     }
     window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent(m),'_blank','noopener');
 }
-/* البديل: الصورة والرسالة مع بعض من قايمة المشاركة، والاسم يتختار من واتساب */
-async function shareWaImage(){
-    const f=waFile,m=buildDealMessage();
-    if(!f||!m)return;
-    const data={files:[f]};
-    if(isIOS()){try{navigator.clipboard.writeText(m).catch(()=>{});}catch(e){}} // الآيفون ما بيبعتش النص مع الصورة
-    else data.text=m;
-    try{await navigator.share(data);if(waFile===f)waSharedFor=m;}
+/* الصورة لوحدها تروح للواتساب، والنص يتنسخ عشان يتلصق وراها في رسالة تانية */
+async function shareWaImage(p,m){
+    const f=waFile;let copied=true;
+    const w=navigator.clipboard?navigator.clipboard.writeText(m).catch(()=>{copied=false;}):(copied=false);
+    if(!isIOS())await w; // الآيفون لازم المشاركة تفتح فوراً مع الضغطة
+    showCloudToast(copied?'✅ النص اتنسخ. اختار واتساب وبعدها '+p.name:'النص ما اتنسخش. اختار واتساب وبعدها '+p.name);
+    try{await navigator.share({files:[f]});if(waFile===f)waSharedFor=m;}
     catch(e){if(e.name!=='AbortError')showAppAlert('المشاركة ما فتحتش. جرّب تاني.');}
 }
 
