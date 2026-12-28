@@ -1548,6 +1548,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 .wa-grid button.add{border-style:dashed;background:none;color:#A9F0C4;font-size:13px;font-weight:600;}
 #p1 .wa-grid.editing button:not(.add){border-color:#FFC24B;background:rgba(255,194,75,.1);}
 .wa-hint{margin-top:10px;font-size:12.5px;line-height:1.7;color:rgba(205,232,216,.8);}
+#p1 .wa-share{display:block;width:100%;margin-top:8px;padding:12px 6px;border:1px solid rgba(var(--ac),.3);}
 #waPhoneHint{min-height:20px;margin:-6px 0 10px;font-size:13px;color:rgba(214,226,250,.8);}
 #waPhoneHint.bad{color:#FFB08A;}
 </style>
@@ -1633,6 +1634,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                     <div class="wa-people-head"><span id="waPeopleTitle">تبعت لمين؟</span><button type="button" class="wa-edit" id="waEditBtn" onclick="toggleWaEdit()">✏️ تعديل</button></div>
                     <div class="wa-grid" id="waGrid"></div>
                     <div class="wa-hint" id="waHint"></div>
+                    <button type="button" class="wa-edit wa-share" id="waShareBtn" onclick="shareWaImage()" hidden>📤 أو ابعتهم مع بعض واختار الاسم من واتساب</button>
                 </div>
             </section>
         </div>
@@ -2452,7 +2454,7 @@ function renderDealMessage(){
 /* ══ إرسال واتساب: صورة مضغوطة + رسالة الصفقة لشخص من 6 ══
    رابط wa.me بيفتح محادثة رقم معيّن بالنص بس، فالصورة بتتبعت من قايمة المشاركة. */
 const WA_KEY='waContacts',WA_MAX=6;
-let waFile=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
+let waFile=null,waPng=null,waUrl='',waJob=0,waSharedFor='',waEditing=false,waEditId=null;
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const canShareWaFile=f=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}));}catch(e){return false;}};
 const waSizeTxt=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
@@ -2485,14 +2487,26 @@ async function compressWaImage(file){
         return new File([best],'receipt.jpg',{type:'image/jpeg'});
     }finally{URL.revokeObjectURL(url);}
 }
+/* الحافظة بتقبل PNG بس، فبنجهّز نسخة PNG من الصورة المضغوطة قبل الضغط على الاسم */
+async function waToPng(file){
+    if(file.type==='image/png')return file;
+    const url=URL.createObjectURL(file);
+    try{
+        const img=new Image();img.src=url;await img.decode();
+        const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+        c.getContext('2d').drawImage(img,0,0);
+        return await new Promise(r=>c.toBlob(r,'image/png'));
+    }catch(e){return null;}finally{URL.revokeObjectURL(url);}
+}
 async function pickWaImage(input){
     const f=input.files&&input.files[0];input.value='';
     if(!f)return;
     const job=++waJob,txt=document.getElementById('waPickTxt');
     txt.textContent='⏳ بضغط الصورة...';
     try{
-        const out=await compressWaImage(f);
+        const out=await compressWaImage(f),png=await waToPng(out);
         if(job!==waJob)return;
+        waPng=png;
         if(waUrl)URL.revokeObjectURL(waUrl);
         waFile=out;waUrl=URL.createObjectURL(out);waSharedFor='';
         document.getElementById('waImgEl').src=waUrl;
@@ -2504,7 +2518,7 @@ async function pickWaImage(input){
     if(job===waJob){txt.textContent=waFile?'🔄 غيّر الصورة':'📷 ضيف صورة التنفيذ';renderWaPeople();}
 }
 function clearWaImage(){
-    waJob++;waFile=null;waSharedFor='';
+    waJob++;waFile=waPng=null;waSharedFor='';
     if(waUrl)URL.revokeObjectURL(waUrl);waUrl='';
     document.getElementById('waImg').hidden=true;
     document.getElementById('waImgEl').removeAttribute('src');
@@ -2550,9 +2564,8 @@ function renderWaPeople(){
     document.getElementById('waPeopleTitle').textContent=waEditing?'اضغط على اللي عايز تعدّله':'تبعت لمين؟';
     document.getElementById('waHint').textContent=waEditing?'':!l.length?'ضيف لحد 6 أشخاص بأرقامهم، وهيفضلوا محفوظين على الجهاز ده.'
         :!waFile?'هيفتح محادثته والرسالة مكتوبة، ناقص تدوس إرسال.'
-        :isIOS()?'هتفتح قايمة المشاركة: اختار واتساب، وبعدها اسمه. الرسالة هتتنسخ، الصقها تحت الصورة.'
-        :canShareWaFile(waFile)?'هتفتح قايمة المشاركة: اختار واتساب، وبعدها اسمه. الصورة والرسالة هيكونوا جاهزين.'
-        :'الصورة هتنزل على الجهاز وهتفتح محادثته، ارفقها بنفسك.';
+        :'هيفتح محادثته والرسالة مكتوبة، والصورة منسوخة: اضغط مطوّل في خانة الكتابة واختار "لصق"، وابعت.';
+    document.getElementById('waShareBtn').hidden=waEditing||!waFile||!canShareWaFile(waFile);
 }
 function openWaModal(id){
     const p=id?getWaPeople().find(x=>String(x.id)===String(id)):null;
@@ -2583,23 +2596,27 @@ async function deleteWaPerson(){
     lsSet(WA_KEY,JSON.stringify(getWaPeople().filter(x=>String(x.id)!==id)));
     closeWaModal();renderWaPeople();
 }
+/* يفتح محادثة الشخص على طول والرسالة مكتوبة، والصورة (لو فيه) منسوخة للّصق */
 async function sendToPerson(id){
     const p=getWaPeople().find(x=>String(x.id)===String(id)),m=buildDealMessage();
     if(!p||!m)return;
-    const chat=()=>window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent(m),'_blank','noopener');
-    if(!waFile){chat();return;}
-    const f=waFile;
-    if(canShareWaFile(f)){
-        const data={files:[f]};
-        if(isIOS()){try{navigator.clipboard.writeText(m).catch(()=>{});}catch(e){}} // الآيفون ما بيبعتش النص مع الصورة
-        else data.text=m;
-        showCloudToast('اختار واتساب، وبعدها '+p.name);
-        try{await navigator.share(data);if(waFile===f)waSharedFor=m;}
-        catch(e){if(e.name!=='AbortError')showAppAlert('المشاركة ما فتحتش. جرّب تاني.');}
-        return;
+    if(waFile){
+        let copied=false;
+        try{await navigator.clipboard.write([new ClipboardItem({'image/png':waPng})]);copied=true;}catch(e){}
+        showCloudToast(copied?'✅ الصورة اتنسخت، الصقها في المحادثة':'الصورة ما اتنسختش، ارفقها من 📎 جوه المحادثة');
+        waSharedFor=m;
     }
-    const a=document.createElement('a');a.href=waUrl;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-    waSharedFor=m;chat();
+    window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent(m),'_blank','noopener');
+}
+/* البديل: الصورة والرسالة مع بعض من قايمة المشاركة، والاسم يتختار من واتساب */
+async function shareWaImage(){
+    const f=waFile,m=buildDealMessage();
+    if(!f||!m)return;
+    const data={files:[f]};
+    if(isIOS()){try{navigator.clipboard.writeText(m).catch(()=>{});}catch(e){}} // الآيفون ما بيبعتش النص مع الصورة
+    else data.text=m;
+    try{await navigator.share(data);if(waFile===f)waSharedFor=m;}
+    catch(e){if(e.name!=='AbortError')showAppAlert('المشاركة ما فتحتش. جرّب تاني.');}
 }
 
 /* ══ أبلّغ بكام، وتأثير حركة الدولار ══ */
