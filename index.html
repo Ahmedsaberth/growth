@@ -2712,8 +2712,8 @@ function calculateProfit(strict){
         if(!x)return;
         x.innerText=(v>=0?'+':'')+v.toLocaleString('en-US',{maximumFractionDigits:2})+unit;
     });
-    // لون كل عملة: الدينار أزرق (ورقة الـ20)، الجنيه بني دهبي (ورقة الـ200)، USDT أخضر Tether. والسالب أحمر
-    [['netTotalLabel','90,169,255'],['netTotalEgpLabel','226,176,112'],['netTotalUsdtLabel','46,201,154'],['netProfitLabel','90,169,255']].forEach(([id,c])=>{
+    // لون كل عملة: الدينار أخضر فاتح، الجنيه بني دهبي (ورقة الـ200)، USDT أخضر Tether. والسالب أحمر
+    [['netTotalLabel','140,226,84'],['netTotalEgpLabel','226,176,112'],['netTotalUsdtLabel','46,201,154'],['netProfitLabel','140,226,84']].forEach(([id,c])=>{
         const x=document.getElementById(id);if(!x)return;
         const rgb=net>=0?c:'255,58,110';
         x.style.color=`rgb(${rgb})`;x.style.textShadow=`0 0 8px rgba(${rgb},.45)`;
