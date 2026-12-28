@@ -1492,7 +1492,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 .sec-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-size:16px;background:rgba(var(--ac),.14);border:1px solid rgba(var(--ac),.32);}
 .sec-head small{margin-inline-start:auto;font-size:12px;font-weight:400;color:rgba(214,226,250,.72);}
 #p1 #quickResult{margin:20px -18px 0;padding:0;border:0;background:none;}
-#p1 #quickResult .sec:first-child{margin-top:0;}
+#p1 #quickResult .sec:first-child,#p1 #quickResult.quotes-only .sec-quote{margin-top:0;}
 #p1 .tools-box{margin:14px -18px 0;}
 #p1 .sheikh-card{margin:14px -18px 0;}
 .kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(var(--ac),.13);font-size:14px;color:rgba(226,234,250,.88);}
@@ -1605,17 +1605,17 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <button class="btn-save" id="saveBtn" onclick="saveToHistory()">حفظ في السجل 💾</button>
         </div>
         <div id="quickResult" class="results-box" style="display:none;">
-            <section class="sec sec-quote">
-                <div class="sec-head"><span class="sec-ic">🏷️</span>أبلّغ بكام؟<small>المكسب في الألف</small></div>
-                <div class="kv"><span>السعر الأساسي</span><span id="basePriceLabel"></span></div>
-                <div class="quote-list" id="quoteList"></div>
-            </section>
             <section class="sec sec-gain needs-sell">
                 <div class="sec-head"><span class="sec-ic">💰</span>صافي الربح</div>
                 <div class="kv main"><span>🇰🇼 بالدينار</span><span id="netTotalLabel"></span></div>
                 <div class="kv"><span>🇪🇬 بالجنيه</span><span id="netTotalEgpLabel"></span></div>
                 <div class="kv"><span>🪙 بالـ <bdi>USDT</bdi></span><span id="netTotalUsdtLabel"></span></div>
                 <div class="kv"><span>📦 ربح الوحدة</span><span id="netProfitLabel" class="profit-pos"></span></div>
+            </section>
+            <section class="sec sec-quote">
+                <div class="sec-head"><span class="sec-ic">🏷️</span>أبلّغ بكام؟<small>المكسب في الألف</small></div>
+                <div class="kv"><span>السعر الأساسي</span><span id="basePriceLabel"></span></div>
+                <div class="quote-list" id="quoteList"></div>
             </section>
             <section class="sec sec-wa needs-sell" id="sendSec">
                 <div class="sec-head"><span class="sec-ic">📲</span>إرسال على واتساب</div>
