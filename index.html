@@ -2704,14 +2704,19 @@ function calculateProfit(strict){
     document.getElementById('basePriceLabel').innerText=base.toFixed(6);
     document.getElementById('netProfitLabel').innerText=net.toFixed(6);
     const el=document.getElementById('netTotalLabel');
-    if(el){el.innerText=(netTotal>=0?'+':'')+netTotal.toLocaleString('en-US',{maximumFractionDigits:4})+' KWD';el.style.color=netTotal>=0?'#00FFB2':'#FF3A6E';el.style.textShadow=netTotal>=0?'0 0 8px rgba(0,255,178,0.5)':'0 0 8px rgba(255,58,110,0.5)';}
+    if(el){el.innerText=(netTotal>=0?'+':'')+netTotal.toLocaleString('en-US',{maximumFractionDigits:4})+' KWD';}
     // نفس الربح: بالـ USDT = الدينار ÷ سعر شراء الدينار، وبالجنيه = USDT × سعر الدولار
     const netUsdt=(net*amount)/dinar;
     [['netTotalEgpLabel',netUsdt*usd,' ج.م'],['netTotalUsdtLabel',netUsdt,' USDT']].forEach(([id,v,unit])=>{
         const x=document.getElementById(id);
         if(!x)return;
         x.innerText=(v>=0?'+':'')+v.toLocaleString('en-US',{maximumFractionDigits:2})+unit;
-        x.style.color=el.style.color;x.style.textShadow=el.style.textShadow;
+    });
+    // لون كل عملة: الدينار أزرق (ورقة الـ20)، الجنيه بني دهبي (ورقة الـ200)، USDT أخضر Tether. والسالب أحمر
+    [['netTotalLabel','90,169,255'],['netTotalEgpLabel','226,176,112'],['netTotalUsdtLabel','46,201,154'],['netProfitLabel','90,169,255']].forEach(([id,c])=>{
+        const x=document.getElementById(id);if(!x)return;
+        const rgb=net>=0?c:'255,58,110';
+        x.style.color=`rgb(${rgb})`;x.style.textShadow=`0 0 8px rgba(${rgb},.45)`;
     });
     renderDealMessage();
     renderDealTools();
