@@ -1986,13 +1986,25 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
         </div>
 
         <!-- إعداد إظهار/إخفاء قسم واتساب -->
-        <div class="auto-profit-setting-bar active-mode" id="settingWaVisBar" style="margin-top:0;margin-bottom:20px;">
+        <div class="auto-profit-setting-bar active-mode" id="settingWaVisBar" style="margin-top:0;margin-bottom:12px;">
             <div class="auto-profit-info">
                 <div class="auto-profit-title">📲 إظهار قسم الإرسال على واتساب</div>
                 <div class="auto-profit-sub" id="settingWaVisText">ظاهر حالياً ✅ في صفحة التحويل</div>
             </div>
             <label class="switch-toggle" title="إظهار أو إخفاء قسم الإرسال على واتساب">
                 <input type="checkbox" id="cfgShowWa" checked onchange="toggleSectionVisibility('whatsapp', this.checked)">
+                <span class="switch-slider"></span>
+            </label>
+        </div>
+
+        <!-- إعداد إظهار/إخفاء تأثير حركة الدولار -->
+        <div class="auto-profit-setting-bar active-mode" id="settingUsdVisBar" style="margin-top:0;margin-bottom:20px;">
+            <div class="auto-profit-info">
+                <div class="auto-profit-title">💵 إظهار تأثير حركة الدولار</div>
+                <div class="auto-profit-sub" id="settingUsdVisText">ظاهر حالياً ✅ في صفحة التحويل</div>
+            </div>
+            <label class="switch-toggle" title="إظهار أو إخفاء تأثير حركة الدولار">
+                <input type="checkbox" id="cfgShowUsd" checked onchange="toggleSectionVisibility('usd', this.checked)">
                 <span class="switch-slider"></span>
             </label>
         </div>
@@ -3777,6 +3789,8 @@ const ZAKAT_STATE_KEY = 'zakatCalculatorState_v1';
 const SHOW_ZAKAT_CALC_KEY = 'showZakatCalculatorSection_v1';
 const SHOW_MONTHLY_GAINS_KEY = 'showMonthlyGainsReport_v1';
 const SHOW_WA_KEY = 'showWhatsappSection_v1';
+const SHOW_USD_KEY = 'showUsdMoveSection_v1';
+function isUsdMoveVisible() { return lsGet(SHOW_USD_KEY) !== 'false'; }
 function isWaVisible() { return lsGet(SHOW_WA_KEY) !== 'false'; }
 function isMonthlyGainsVisible() {
     const val = lsGet(SHOW_MONTHLY_GAINS_KEY);
@@ -3825,6 +3839,14 @@ function applySectionsVisibilityUI() {
     const txtWa = document.getElementById('settingWaVisText');
     txtWa.textContent = showWa ? 'ظاهر حالياً ✅ في صفحة التحويل' : 'مخفي حالياً 👁️‍🗨️ من صفحة التحويل';
     txtWa.style.color = showWa ? 'var(--green)' : 'rgba(245,247,255,0.5)';
+
+    const showUsd = isUsdMoveVisible();
+    document.getElementById('toolsBox').style.display = showUsd ? '' : 'none';
+    document.getElementById('cfgShowUsd').checked = showUsd;
+    document.getElementById('settingUsdVisBar').classList.toggle('active-mode', showUsd);
+    const txtUsd = document.getElementById('settingUsdVisText');
+    txtUsd.textContent = showUsd ? 'ظاهر حالياً ✅ في صفحة التحويل' : 'مخفي حالياً 👁️‍🗨️ من صفحة التحويل';
+    txtUsd.style.color = showUsd ? 'var(--green)' : 'rgba(245,247,255,0.5)';
 }
 function toggleSectionVisibility(section, isVisible) {
     const v = Boolean(isVisible);
@@ -3838,6 +3860,9 @@ function toggleSectionVisibility(section, isVisible) {
         if (typeof showCloudToast === 'function') {
             showCloudToast(v ? '📅✅ تم إظهار تقرير الأرباح الشهرية' : '📅👁️‍🗨️ تم إخفاء تقرير الأرباح الشهرية');
         }
+    } else if (section === 'usd') {
+        lsSet(SHOW_USD_KEY, v ? 'true' : 'false');
+        showCloudToast(v ? '💵✅ تم إظهار تأثير حركة الدولار' : '💵👁️‍🗨️ تم إخفاء تأثير حركة الدولار');
     } else if (section === 'whatsapp') {
         lsSet(SHOW_WA_KEY, v ? 'true' : 'false');
         showCloudToast(v ? '📲✅ تم إظهار قسم واتساب' : '📲👁️‍🗨️ تم إخفاء قسم واتساب');
@@ -4092,7 +4117,8 @@ function buildBackupPayload() {
             exchangeBadgeUrl: getExchangeBadgeUrl(),
             showZakatCalc: isZakatCalcVisible() ? 'true' : 'false',
             showMonthlyGains: isMonthlyGainsVisible() ? 'true' : 'false',
-            showWhatsapp: isWaVisible() ? 'true' : 'false'
+            showWhatsapp: isWaVisible() ? 'true' : 'false',
+            showUsdMove: isUsdMoveVisible() ? 'true' : 'false'
         };
     }
     return payload;
@@ -4360,6 +4386,7 @@ async function applyRestoredPayload(payload, sourceName, silentAuto = false) {
         if (payload.inputs.showZakatCalc !== undefined) lsSet(SHOW_ZAKAT_CALC_KEY, String(payload.inputs.showZakatCalc));
         if (payload.inputs.showMonthlyGains !== undefined) lsSet(SHOW_MONTHLY_GAINS_KEY, String(payload.inputs.showMonthlyGains));
         if (payload.inputs.showWhatsapp !== undefined) lsSet(SHOW_WA_KEY, String(payload.inputs.showWhatsapp));
+        if (payload.inputs.showUsdMove !== undefined) lsSet(SHOW_USD_KEY, String(payload.inputs.showUsdMove));
         applySectionsVisibilityUI();
         loadInputs();
         syncExchangeBadgeHref();
