@@ -174,6 +174,9 @@ button:hover::after{opacity:1;}
 }
 .page{display:none;width:100%;flex-direction:column;align-items:center;}
 .page.active{display:flex;}
+.page.leaving{display:flex;position:fixed;pointer-events:none;}
+html.page-moving{overflow-x:hidden;}
+html.page-moving body{overflow-x:clip;}
 
 /* ── P1 CONTAINER ── */
 .container{
@@ -2199,7 +2202,57 @@ function showAppConfirm(msg, title = '⚠️ تأكيد الإجراء') {
 }
 
 /* ══ Nav ══ */
+/* حركة التنقل: الصفحة الجديدة بتدخل من اليمين وبتزق القديمة بعرض الشاشة، والرجوع بالعكس (نفس حركة كناشي) */
+const PAGE_ORDER=['p1','p2','p3'];
+const PAGE_RM=matchMedia('(prefers-reduced-motion: reduce)');
+let pageMoves=[];
+function pageX(p){return new DOMMatrix(getComputedStyle(p).transform).m41;}
+function settlePages(){
+    pageMoves.forEach(m=>{m.onfinish=null;m.cancel();}); pageMoves=[];
+    document.documentElement.classList.remove('page-moving');
+    document.querySelectorAll('.page.leaving').forEach(p=>{p.classList.remove('leaving');p.inert=false;p.style.top=p.style.left=p.style.width='';});
+}
+// بتتنادى قبل التبديل: بتسجل مكان كل صفحة ظاهرة، عشان لو غيّرت التبويب في نص الحركة تكمّل من مكانها
+function capturePages(id){
+    const from=document.querySelector('.page.active'), to=document.getElementById(id);
+    if(!from||!to||from===to||PAGE_RM.matches||!from.animate){if(from!==to)settlePages();return null;}
+    const seen=[...document.querySelectorAll('.page.active,.page.leaving')].map(p=>({p,x:pageX(p),top:p.getBoundingClientRect().top}));
+    return {from,to,seen,dir:PAGE_ORDER.indexOf(id)>PAGE_ORDER.indexOf(from.id)?1:-1};
+}
+function pushPages(c){
+    settlePages();
+    document.documentElement.classList.add('page-moving');
+    const W=document.documentElement.clientWidth, x0=c.seen.find(o=>o.p===c.from).x, start=x0+c.dir*W, shift=-start;
+    const left=c.to.offsetLeft, width=c.to.offsetWidth;
+    const mv=(p,a)=>{const m=p.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${a+shift}px)`}],{duration:420,easing:'cubic-bezier(.42,0,.58,1)',fill:'both'});m.currentTime=34;pageMoves.push(m);return m;};
+    c.seen.forEach(o=>{
+        if(o.p===c.to||(o.p!==c.from&&Math.abs(o.x-start)<W/2)) return;
+        o.p.classList.add('leaving');o.p.inert=true;
+        o.p.style.top=o.top+'px';o.p.style.left=left+'px';o.p.style.width=width+'px';
+        mv(o.p,o.x);
+    });
+    mv(c.to,start).onfinish=settlePages;
+}
+// لمسة على الصفحة وهي لسه بتتحرك: بتتحسب للزرار اللي مكانه النهائي تحت صباعك
+let pageTap=null;
+addEventListener('mousedown',e=>{
+    pageTap=null;
+    if(!e.isTrusted||!pageMoves.length||e.target.closest('.nav-bar,body>.modal-overlay')) return;
+    settlePages();
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    if(hit===e.target) return;
+    pageTap={hit};e.preventDefault();e.stopImmediatePropagation();
+},true);
+addEventListener('click',e=>{
+    const t=pageTap;if(!t||!e.isTrusted) return;
+    pageTap=null;e.preventDefault();e.stopImmediatePropagation();
+    const b=t.hit&&t.hit.closest('button,a,input,select,textarea,label,[onclick]');
+    if(!b) return;
+    if(b.matches('input,select,textarea')) b.focus();
+    b.click();
+},true);
 function showPage(id,btn){
+    const move=capturePages(id);
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
     const targetPage=document.getElementById(id);
@@ -2213,6 +2266,7 @@ function showPage(id,btn){
     }
     if(id==='p2'){cgtRender();fetchEGPRate();if(typeof renderCloudStatusUI==='function')renderCloudStatusUI();}
     if(id==='p3'){populateSettingsTab();if(typeof renderCloudStatusUI==='function')renderCloudStatusUI();}
+    if(move)pushPages(move);
 }
 
 /* ════════════════════════════════
