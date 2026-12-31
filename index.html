@@ -612,46 +612,6 @@ tr:hover td{background:rgba(0,194,255,0.03);}
   border:1px solid rgba(0,255,178,0.3);
   white-space:nowrap;
 }
-/* ── الشيخ أحمد: زر المعاملة + بطاقة الهدف ── */
-.sheikh-toggle{
-  width:100%;
-  margin:6px 0 4px;
-  padding:11px 14px;
-  border-radius:12px;
-  border:1px dashed rgba(255,194,75,0.45);
-  background:rgba(255,194,75,0.05);
-  color:rgba(255,214,120,0.85);
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-  transition:.2s;
-  box-shadow:none;
-}
-.sheikh-toggle:hover{background:rgba(255,194,75,0.1);}
-.sheikh-toggle.on{
-  border-style:solid;
-  border-color:#FFC24B;
-  background:linear-gradient(135deg,rgba(255,194,75,0.22),rgba(255,150,40,0.14));
-  color:#FFD278;
-  box-shadow:0 0 14px rgba(255,194,75,0.35);
-}
-.sheikh-card{
-  margin-top:16px;
-  padding:14px 14px 12px;
-  border-radius:14px;
-  border:1px solid rgba(255,194,75,0.3);
-  background:linear-gradient(160deg,rgba(255,194,75,0.07),rgba(6,8,22,0.4));
-}
-.sheikh-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:#FFD278;font-weight:bold;}
-.sheikh-card-head .sk-goal{font-family:'Share Tech Mono',monospace;font-size:12px;color:rgba(255,214,120,0.7);}
-.sheikh-progress{position:relative;height:12px;margin:14px 0 6px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,194,75,0.2);overflow:hidden;}
-.sheikh-progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#FFC24B,#00FFB2);box-shadow:0 0 10px rgba(255,194,75,0.5);transition:width .5s;}
-.sheikh-progress-mark{position:absolute;top:0;bottom:0;width:2px;background:rgba(6,8,22,0.85);}
-.sheikh-nums{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;gap:8px;}
-.sheikh-nums strong{font-family:'Share Tech Mono',monospace;}
-.sheikh-steps{display:flex;gap:6px;margin-top:10px;}
-.sheikh-step{flex:1;text-align:center;padding:6px 4px;border-radius:8px;font-size:12px;border:1px solid rgba(255,255,255,0.08);color:rgba(245,247,255,0.45);background:rgba(255,255,255,0.02);}
-.sheikh-step.done{border-color:rgba(0,255,178,0.45);color:var(--green);background:rgba(0,255,178,0.08);}
 .unit-kwd,.unit-egp{
   display:inline-block;margin-inline-start:4px;font-size:7.2px;font-weight:700;
   font-family:'Share Tech Mono',monospace;letter-spacing:.5px;vertical-align:middle;
@@ -659,12 +619,10 @@ tr:hover td{background:rgba(0,194,255,0.03);}
 }
 .unit-kwd{color:var(--green);}
 .unit-egp{color:#FF9A3C;}
-.sheikh-tag{
+.log-tag{
   display:inline-block;margin-top:3px;padding:1px 6px;border-radius:6px;font-size:9.5px;white-space:nowrap;
   background:rgba(255,194,75,0.1);color:#FFD278;border:1px solid rgba(255,194,75,0.35);
 }
-.sheikh-edit-row{display:flex;align-items:center;gap:8px;margin:10px 0 4px;color:#FFD278;font-size:13px;cursor:pointer;}
-.sheikh-edit-row input{width:auto;margin:0;}
 .badge-profit{
   background:rgba(0,194,255,0.12);
   color:var(--cyan);
@@ -1474,7 +1432,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
 /* ══ هوية صفحة التحويل: كل قسم له لون واحد ثابت في الإطار والرمز والعنوان ══
    اللبني: بياناتك | البنفسجي: أسعار البيع | الأخضر الفاتح: الربح | أخضر واتساب: الإرسال
-   البرتقالي: حركة الدولار | الدهبي: الشيخ أحمد | الأزرق: السجل | الوردي: الإحصائيات */
+   البرتقالي: حركة الدولار | الأزرق: السجل | الوردي: الإحصائيات */
 #p1{--ac:0,194,255;font-family:'Exo 2',sans-serif;}
 #p1 *{font-family:inherit;letter-spacing:0;}
 #p1 [hidden]{display:none !important;}
@@ -1497,7 +1455,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 #p1 #quickResult{margin:20px -18px 0;padding:0;border:0;background:none;}
 #p1 #quickResult .sec:first-child,#p1 #quickResult.quotes-only .sec-quote{margin-top:0;}
 #p1 .tools-box{margin:14px -18px 0;}
-#p1 .sheikh-card{margin:14px -18px 0;}
 .kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(var(--ac),.13);font-size:14px;color:rgba(226,234,250,.88);}
 .kv:last-child{border-bottom:0;padding-bottom:0;}
 .kv > span:last-child{font-weight:700;font-size:16px;white-space:nowrap;}
@@ -1612,7 +1569,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
 
         </div>
         <div id="lossWarning" class="loss-warning">⚠️ تحذير: سعر البيع أقل من السعر الأساسي — هذه صفقة بخسارة!</div>
-        <button type="button" class="sheikh-toggle" id="sheikhToggle" onclick="toggleSheikhMode()" style="display:none">👳 معاملة الشيخ أحمد</button>
         <div class="btn-container">
             <button class="calc-on" aria-pressed="true" onclick="if(calculateProfit()!==undefined)document.getElementById('quickResult').scrollIntoView({behavior:'smooth',block:'start'})">حساب مؤقت</button>
             <button class="btn-save" id="saveBtn" onclick="saveToHistory()">حفظ في السجل 💾</button>
@@ -1670,26 +1626,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
                 </div>
                 <div id="toolQirshOut"></div>
                 <div id="toolFeeOut"></div>
-            </div>
-        </div>
-        <div class="sheikh-card" id="sheikhCard">
-            <div class="sheikh-card-head">
-                <span>🎯 هدف أرباح الشيخ أحمد</span>
-                <span class="sk-goal">TARGET 300 KWD</span>
-            </div>
-            <div class="sheikh-progress">
-                <div class="sheikh-progress-fill" id="sheikhFill"></div>
-                <div class="sheikh-progress-mark" style="right:33.333%"></div>
-                <div class="sheikh-progress-mark" style="right:66.666%"></div>
-            </div>
-            <div class="sheikh-nums">
-                <span>المحقق: <strong class="c-green" id="sheikhDone">0 KWD</strong></span>
-                <span>الباقي على 300: <strong style="color:#FFD278" id="sheikhLeft">300 KWD</strong></span>
-            </div>
-            <div class="sheikh-steps">
-                <div class="sheikh-step" id="sheikhStep100">الجزء 1 · 100</div>
-                <div class="sheikh-step" id="sheikhStep200">الجزء 2 · 200</div>
-                <div class="sheikh-step" id="sheikhStep300">الهدف · 300</div>
             </div>
         </div>
     </div>
@@ -1758,7 +1694,7 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <label>الربح الإجمالي</label><input type="number" id="editTotalProfit" step="any">
             <label>التاريخ</label><input type="text" id="editDateKey" placeholder="مثال: ٢٣/٤/٢٠٢٦">
             <label>الوقت</label><input type="text" id="editTime" placeholder="مثال: 2:30 PM">
-            <label class="sheikh-edit-row"><input type="checkbox" id="editSheikh"> 👳 معاملة الشيخ أحمد (لا تدخل رأس المال)</label>
+
             <label>ملاحظة</label><textarea id="editNote" placeholder="ملاحظة اختيارية..."></textarea>
             <div class="note-suggestions">
                 <button type="button" class="note-sug-btn" onclick="setEditNote('بنكي 🏛')">بنكي 🏛</button>
@@ -2075,7 +2011,6 @@ tr.expense-row:hover{background:rgba(255,58,110,0.08) !important;}
             <input type="checkbox" id="cfgSyncTradesToo" style="width:16px;height:16px;margin:0;">
             <span>تضمين سجل المعاملات اليومية (P1) أيضاً داخل النسخة السحابية</span>
         </label>
-
         <div class="modal-actions">
             <button type="button" class="btn-confirm-edit" onclick="saveCloudSettings()">حفظ جميع الإعدادات ✅</button>
         </div>
@@ -2783,51 +2718,6 @@ function calculateProfit(strict){
     return{base,net};
 }
 
-/* ══ الشيخ أحمد — معاملات لا تدخل رأس المال + هدف 300 KWD ══ */
-const SHEIKH_TARGET=300;
-const SHEIKH_STEPS=[100,200,300];
-// تلقائي: كل معاملة تُحفظ من "حفظ في السجل" تُسجَّل كمعاملة للشيخ أحمد (الزر مخفي)
-const SHEIKH_AUTO=true;
-let sheikhMode=false;
-function toggleSheikhMode(force){
-    sheikhMode=(typeof force==='boolean')?force:!sheikhMode;
-    const b=document.getElementById('sheikhToggle');
-    if(b){
-        b.classList.toggle('on',sheikhMode);
-        b.innerText=sheikhMode?'✅ 👳 معاملة الشيخ أحمد — مفعّلة (لن تدخل رأس المال)':'👳 معاملة الشيخ أحمد';
-    }
-}
-function sheikhTotal(history){
-    return (history||[]).filter(t=>t&&t.sheikhAhmed).reduce((s,t)=>s+(parseFloat(t.totalProfit)||0),0);
-}
-function renderSheikhCard(history){
-    const total=sheikhTotal(history);
-    const done=Math.max(0,total);
-    const left=Math.max(0,SHEIKH_TARGET-done);
-    const pct=Math.min(100,(done/SHEIKH_TARGET)*100);
-    const f=v=>v.toLocaleString('en-US',{maximumFractionDigits:2})+' KWD';
-    const fill=document.getElementById('sheikhFill');if(fill)fill.style.width=pct+'%';
-    const d=document.getElementById('sheikhDone');if(d)d.innerText=f(total);
-    const l=document.getElementById('sheikhLeft');if(l)l.innerText=left>0?f(left):'🏆 تم تحقيق الهدف';
-    SHEIKH_STEPS.forEach(m=>{
-        const el=document.getElementById('sheikhStep'+m);
-        if(el)el.classList.toggle('done',done>=m);
-    });
-}
-/* ينبّه عند تخطي 100 / 200 / 300 دينار (من قيمة سابقة إلى قيمة جديدة) */
-function checkSheikhMilestones(before,after){
-    const hit=SHEIKH_STEPS.filter(m=>before<m&&after>=m);
-    if(!hit.length)return;
-    const top=hit[hit.length-1];
-    const left=Math.max(0,SHEIKH_TARGET-after);
-    const names={100:'الجزء الأول من الهدف',200:'الجزء الثاني من الهدف',300:'الهدف بالكامل'};
-    const total=after.toLocaleString('en-US',{maximumFractionDigits:2});
-    const msg=top>=SHEIKH_TARGET
-        ?`🏆 مبروك! تم تحقيق الهدف بالكامل: ${SHEIKH_TARGET} دينار أرباح من الشيخ أحمد.\nإجمالي المحقق: ${total} KWD`
-        :`🎉 تم تحقيق ${names[top]}: ${top} دينار أرباح من الشيخ أحمد.\nإجمالي المحقق: ${total} KWD — الباقي على ${SHEIKH_TARGET}: ${left.toLocaleString('en-US',{maximumFractionDigits:2})} KWD`;
-    showAppAlert(msg,'🎯 هدف الشيخ أحمد');
-}
-
 async function saveToHistory(){
     const calc=calculateProfit(true);if(!calc)return;
     const usd=parseFloat(document.getElementById('usdPrice').value);
@@ -2851,27 +2741,18 @@ async function saveToHistory(){
         sellPrice:document.getElementById('sellKwd').value,
         dinarPrice:dinar,
         totalProfit,
-        note:(SHEIKH_AUTO||sheikhMode)?'👳 الشيخ أحمد':'بنكي 🏛',
+        note:'بنكي 🏛',
         addedToCapital:false
     };
-    if(SHEIKH_AUTO||sheikhMode)tx.sheikhAhmed=true;
 
     let h=safeJSON(lsGet('tradeHistory'), []);
-    const sheikhBefore=sheikhTotal(h);
     h.unshift(tx);
     lsSet('tradeHistory',JSON.stringify(h));
     markLocalModified(true);
     const btn=document.getElementById('saveBtn');
     btn.classList.remove('flash-save');void btn.offsetWidth;btn.classList.add('flash-save');
     displayHistory();
-    if(tx.sheikhAhmed){
-        toggleSheikhMode(false); // الزر يعمل لمعاملة واحدة فقط
-        const after=sheikhTotal(h);
-        if(typeof showCloudToast==='function'){
-            showCloudToast(`👳 تم حفظ معاملة الشيخ أحمد (+${totalProfit.toFixed(2)} KWD) — الباقي على ${SHEIKH_TARGET}: ${Math.max(0,SHEIKH_TARGET-after).toFixed(2)} KWD`);
-        }
-        checkSheikhMilestones(sheikhBefore,after);
-    }
+    showCloudToast(`✅ تم حفظ المعاملة (${totalProfit>=0?'+':''}${totalProfit.toFixed(2)} KWD)`);
 }
 
 function exportCSV(){
@@ -2987,7 +2868,6 @@ function displayHistory(){
     const query=(document.getElementById('searchInput')?.value||'').trim().toLowerCase();
     document.getElementById('logsWrapper').innerHTML='';
     updateStats(history);
-    renderSheikhCard(history);
 
     // Sort descending (newest first) — enables correct re-grouping after date edits
     history.sort((a,b)=>p1ParseDT(b.dateKey,b.time)-p1ParseDT(a.dateKey,a.time));
@@ -3011,8 +2891,8 @@ function displayHistory(){
             const profitClass=item.totalProfit>=0?'profit-pos':'c-red';
             const capTag=item.addedToCapital
                 ? `<br><span class="cap-added-tag" title="تمت إضافة هذا الربح تلقائياً إلى رأس المال (${item.capitalUsdtAdded||''} USDT)">💹 +رأس المال${item.capitalUsdtAdded?' ('+item.capitalUsdtAdded+'$)':''}</span>`
-                : (item.sheikhAhmed?`<br><span class="sheikh-tag" title="ربح الشيخ أحمد — لا يدخل رأس المال">👳 الشيخ أحمد</span>`:'');
-            const feeTag=item.feeEgp>0?`<br><span class="sheikh-tag" title="اتخصمت من الربح">رسوم ${Number(item.feeEgp).toLocaleString('en-US')} ج.م</span>`:'';
+                : '';
+            const feeTag=item.feeEgp>0?`<br><span class="log-tag" title="اتخصمت من الربح">رسوم ${Number(item.feeEgp).toLocaleString('en-US')} ج.م</span>`:'';
             s+=`<tr class="row-animate"><td>${to12h(item.time)}</td><td>${item.amount.toLocaleString('en-US')}<span class="unit-egp">EGP</span></td><td>${item.sellPrice}<span class="unit-kwd">KWD</span></td><td class="${profitClass}">${item.totalProfit.toLocaleString('en-US',{maximumFractionDigits:2})}<span class="unit-kwd">KWD</span>${capTag}${feeTag}</td><td>${nb}</td><td><div class="action-btns"><button class="btn-edit-row" onclick="openEditModal(${item._orig})">✏️</button><button class="btn-delete-row" onclick="deleteTransaction(${item._orig})">🗑️</button></div></td></tr>`;
         });
         s+=`</tbody></table></div>`;
@@ -3049,7 +2929,6 @@ function openEditModal(idx){
     document.getElementById('editDateKey').value=item.dateKey;
     document.getElementById('editTime').value=to12h(item.time);
     document.getElementById('editNote').value=item.note||'';
-    document.getElementById('editSheikh').checked=!!item.sheikhAhmed;
     document.getElementById('editModal').classList.add('active');
 }
 function confirmEdit(){
@@ -3061,26 +2940,13 @@ function confirmEdit(){
     const nn=document.getElementById('editNote').value.trim();
     if(isNaN(na)||!ns||isNaN(np)||!nd||!nt){showAppAlert("اكمل جميع الحقول");return;}
     let h=safeJSON(lsGet('tradeHistory'), []);
-    const sheikhBefore=sheikhTotal(h);
     const targetTx=h[editingIndex];
     const dt=checkEditedDateTime(nd,nt,targetTx.dateKey);
     if(!dt)return;
     nd=dt.d;nt=dt.t;
     Object.assign(targetTx,{amount:na,sellPrice:ns,totalProfit:np,dateKey:nd,time:nt,note:nn});
-    const isSheikh=document.getElementById('editSheikh').checked;
-    if(isSheikh)targetTx.sheikhAhmed=true;else delete targetTx.sheikhAhmed;
-    if(isSheikh){
-        // معاملة الشيخ أحمد: نحذف أي ربح سبق إضافته لرأس المال من هذه المعاملة
-        if(targetTx.addedToCapital || targetTx.capitalEntryId){
-            const cgtData=cgtGetData().filter(e=>!((targetTx.id && String(e.sourceTxId||'')===String(targetTx.id))||(targetTx.capitalEntryId && e.id===targetTx.capitalEntryId)));
-            lsSet(CGT_KEY,JSON.stringify(cgtData));
-        }
-        targetTx.addedToCapital=false;
-        delete targetTx.capitalUsdtAdded;
-        delete targetTx.capitalEntryId;
-    }
     // إذا كانت المعاملة قد أُضيفت تلقائياً لرأس المال وتم تعديل ربحها، نحدّث قيد الربح المرتبط بها في رأس المال
-    else if(targetTx && (targetTx.addedToCapital || targetTx.id || targetTx.capitalEntryId)){
+    if(targetTx && (targetTx.addedToCapital || targetTx.id || targetTx.capitalEntryId)){
         let cgtData=cgtGetData();
         const cIdx=cgtData.findIndex(e=>(targetTx.id && String(e.sourceTxId||'')===String(targetTx.id))||(targetTx.capitalEntryId && e.id===targetTx.capitalEntryId));
         if(cIdx!==-1){
@@ -3107,7 +2973,6 @@ function confirmEdit(){
     lsSet('tradeHistory',JSON.stringify(h));
     markLocalModified(true);
     closeEditModal();displayHistory();
-    checkSheikhMilestones(sheikhBefore,sheikhTotal(h));
 }
 function setEditNote(val){document.getElementById('editNote').value=val;}
 function closeEditModal(){document.getElementById('editModal').classList.remove('active');editingIndex=-1;}
@@ -3398,6 +3263,8 @@ async function fetchEGPRate(){
     }catch(err){if(rd)rd.innerText=egpRate?egpRate.toFixed(2)+' ج.م (محفوظ)':'⚠️ فشل';}
 }
 
+// معاملات قديمة متعلّمة إنها مش من رأس المال: تفضل برّه حسابه
+const isOffCapital=t=>!!t.sheikhAhmed;
 function cgtRender(){
     // إدخالات ربح اتسجلت زمان: فلترها يظهر بس لو موجودة
     const hasOldProfit=cgtGetData().some(e=>e.type==='profit');
@@ -3416,7 +3283,7 @@ function cgtRender(){
         ['cgtMonthExpensesEGP','cgtCanSpendDay'].forEach(id=>document.getElementById(id).innerText='');
         // لا يوجد أي تحديث لرأس المال → اعرض إجمالي الأرباح بالكامل
         const trades0=safeJSON(lsGet('tradeHistory'), []);
-        const totalProfit0=trades0.filter(t=>!t.sheikhAhmed).reduce((s,t)=>s+(t.totalProfit||0),0);
+        const totalProfit0=trades0.filter(t=>!isOffCapital(t)).reduce((s,t)=>s+(t.totalProfit||0),0);
         const ps0=document.getElementById('cgtProfitSinceUpdate');
         if(ps0){
             ps0.innerText=(totalProfit0>=0?'+':'')+totalProfit0.toLocaleString('en-US',{maximumFractionDigits:2})+' KWD';
@@ -3466,11 +3333,11 @@ function cgtRender(){
     let profitSinceUpdate;
     if(lastUpdTs===null){
         profitSinceUpdate=trades
-            .filter(t=>!t.addedToCapital && !t.sheikhAhmed)
+            .filter(t=>!t.addedToCapital && !isOffCapital(t))
             .reduce((s,t)=>s+(t.totalProfit||0),0);
     }else{
         profitSinceUpdate=trades
-            .filter(t=>isAfterUpdate(t) && !t.addedToCapital && !t.sheikhAhmed)
+            .filter(t=>isAfterUpdate(t) && !t.addedToCapital && !isOffCapital(t))
             .reduce((s,t)=>s+(t.totalProfit||0),0);
     }
     const psEl=document.getElementById('cgtProfitSinceUpdate');
